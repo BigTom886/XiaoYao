@@ -1,209 +1,209 @@
-# Feature Specification: Game Trading Marketplace
+# 功能规格说明：游戏交易集市平台
 
-**Feature Branch**: `001-game-trading-marketplace`
+**功能分支**: `001-game-trading-marketplace`
 
-**Created**: 2026-06-25
+**创建日期**: 2026-06-25
 
-**Status**: Draft
+**状态**: 草稿
 
-**Input**: User description: "交易游戏的集市平台，玩家可以发布自己想要售卖的信息（宠物装备，丹药，账号等），发布自己的求购信息，删除自己发布的信息，浏览别人发布的信息。PC网页端和手机网页端。"
+**需求来源**: 用户描述："交易游戏的集市平台，玩家可以发布自己想要售卖的信息（宠物装备，丹药，账号等），发布自己的求购信息，删除自己发布的信息，浏览别人发布的信息。PC网页端和手机网页端。"
 
-## User Scenarios & Testing *(mandatory)*
+## 用户场景与测试 *(必填)*
 
-### User Story 1 - Browse Game Listings (Priority: P1)
+### 用户故事 1 - 浏览商品列表 (优先级: P1)
 
-Visitors can browse all public listings without logging in. The platform displays selling and wanted listings with category filtering, keyword search, and pagination.
+访客无需登录即可浏览所有公开信息。平台展示售卖信息和求购信息，支持分类筛选、关键词搜索和分页。
 
-**Why this priority**: Browsing is the primary entry point for all users. It must work without authentication to maximize reach and demonstrate platform value immediately. This is the MVP core.
+**为何此优先级**: 浏览是所有用户的入口。它必须在无需认证的情况下工作，以最大化触达范围并立即展示平台价值。这是 MVP 的核心。
 
-**Independent Test**: Can be fully tested by visiting the homepage and verifying that listings load, filters work, search returns relevant results, and pagination functions correctly. No login required.
+**独立测试**: 可直接通过访问首页并验证列表加载、筛选生效、搜索返回相关结果、分页功能正常来进行完整测试。无需登录。
 
-**Acceptance Scenarios**:
+**验收场景**:
 
-1. **Given** the platform has public listings, **When** a visitor opens the homepage, **Then** the system displays a paginated list of active listings with title, price, category, and posting time
-2. **Given** a visitor is on the listing page, **When** they select the "Pet Equipment" category, **Then** only listings in that category are displayed
-3. **Given** a visitor is on the listing page, **When** they type "Dragon Slayer" in the search box and submit, **Then** listings matching the keyword in title or description are shown
-4. **Given** there are 50 listings in the system, **When** a visitor navigates to page 3 with 20 items per page, **Then** listings 41-50 are displayed and pagination controls reflect the correct page
-
----
-
-### User Story 2 - User Registration and Login (Priority: P1)
-
-Players can register an account with a username, password, and contact information. They can log in and log out. Authentication is required only for posting, editing, and deleting listings.
-
-**Why this priority**: Authentication is the foundation for all user-specific operations (posting, managing listings). Without it, users cannot create content, which is essential for the marketplace to function.
-
-**Independent Test**: Can be fully tested by completing the registration flow, logging in, verifying the session persists across page navigation, and logging out. No dependency on listing features.
-
-**Acceptance Scenarios**:
-
-1. **Given** a visitor has not registered, **When** they fill in username, password, and contact info and submit registration, **Then** a new user account is created and they are automatically logged in
-2. **Given** a registered user is not logged in, **When** they enter correct username and password and submit, **Then** the system validates credentials and redirects to the homepage with their profile displayed
-3. **Given** a user is logged in, **When** they click the logout button, **Then** the session is cleared and the user must log in again to access protected features
-4. **Given** a user enters an incorrect password, **When** they attempt to log in, **Then** the system shows "Invalid username or password" and denies access
-5. **Given** a visitor is not logged in, **When** they attempt to access the "Post Listing" page, **Then** they are redirected to the login page
+1. **假设** 平台已有公开信息，**当** 访客打开首页，**则** 系统展示分页的活跃信息列表，包含标题、价格、分类和发布时间
+2. **假设** 访客在列表页，**当** 选择"宠物装备"分类，**则** 仅展示该类别的信息
+3. **假设** 访客在列表页，**当** 在搜索框输入"屠龙刀"并提交，**则** 展示标题或描述中包含该关键词的信息
+4. **假设** 系统中有50条信息，**当** 访客以每页20条导航到第3页，**则** 展示第41-50条数据，页码控件正确显示
 
 ---
 
-### User Story 3 - Post Selling Listing (Priority: P1)
+### 用户故事 2 - 用户注册与登录 (优先级: P1)
 
-Logged-in users can create selling listings by selecting a category, filling in title, description, price, uploading images, and providing contact information.
+玩家可以使用用户名、密码和联系方式注册账号。可以登录和登出。仅在发布、编辑和删除信息时需要认证。
 
-**Why this priority**: Posting selling listings is the core value proposition of the marketplace. Without sellers creating listings, the platform has no content for buyers to browse.
+**为何此优先级**: 认证是所有用户专属操作（发布、管理信息）的基础。没有它，用户无法创建内容，而这是集市运转的必备条件。
 
-**Independent Test**: Can be fully tested by logging in, navigating to the post page, filling out all required fields, submitting the form, and verifying the new listing appears in the public list.
+**独立测试**: 可直接通过完成注册流程、登录、验证会话在页面导航中保持、以及登出来进行完整测试。不依赖信息功能。
 
-**Acceptance Scenarios**:
+**验收场景**:
 
-1. **Given** a user is logged in, **When** they click "Post for Sale", **Then** a form is displayed with fields for category, title, description, price, image upload, and contact info
-2. **Given** a user fills out the selling form completely, **When** they click submit, **Then** the system saves the listing, shows "Posted successfully", and the listing appears in the public list
-3. **Given** a user leaves the title or price field empty, **When** they attempt to submit, **Then** the system shows validation errors and prevents submission
-4. **Given** a user selects the "Game Account" category, **When** filling the form, **Then** additional fields for server, level, and character name are shown
-5. **Given** a user uploads images, **When** the form is submitted, **Then** images are stored locally and associated with the listing
-
----
-
-### User Story 4 - Post Wanted/Buying Listing (Priority: P2)
-
-Logged-in users can create wanted listings describing items they wish to buy, with budget price and contact information.
-
-**Why this priority**: Wanted listings add bidirectional liquidity to the marketplace. They are valuable but not as critical as selling listings for the initial MVP.
-
-**Independent Test**: Can be fully tested by logging in, navigating to the "Post Wanted" page, filling out the form, and verifying the wanted listing appears in the wanted section.
-
-**Acceptance Scenarios**:
-
-1. **Given** a user is logged in, **When** they click "Post Wanted", **Then** a form is displayed with fields for category, item description, budget price range, and contact info
-2. **Given** a user fills out the wanted form completely, **When** they click submit, **Then** the system saves the wanted listing and shows "Posted successfully"
-3. **Given** a wanted listing includes a budget range of 500-1000, **When** other users browse the wanted section, **Then** the budget is displayed as "Budget: 500-1000"
+1. **假设** 访客尚未注册，**当** 填写用户名、密码和联系方式并提交注册，**则** 创建新用户账号并自动登录
+2. **假设** 已注册用户未登录，**当** 输入正确的用户名和密码并提交，**则** 系统验证凭证并跳转到首页，显示用户头像/昵称
+3. **假设** 用户已登录，**当** 点击登出按钮，**则** 会话被清除，用户需重新登录才能访问受保护功能
+4. **假设** 用户输入错误密码，**当** 尝试登录，**则** 系统提示"用户名或密码错误"并拒绝访问
+5. **假设** 访客未登录，**当** 尝试访问"发布信息"页面，**则** 被重定向到登录页
 
 ---
 
-### User Story 5 - Manage and Delete Own Listings (Priority: P2)
+### 用户故事 3 - 发布售卖信息 (优先级: P1)
 
-Logged-in users can view all listings they have posted and delete any of them. Users cannot delete listings posted by others.
+登录用户可以通过选择分类、填写标题、描述、价格、上传图片和提供联系方式来发布售卖信息。
 
-**Why this priority**: Content management is essential for user trust and platform hygiene. Users must control their own posts. However, it does not block the core marketplace flow.
+**为何此优先级**: 发布售卖信息是集市平台的核心价值主张。没有卖家创建信息，平台就没有内容供买家浏览。
 
-**Independent Test**: Can be fully tested by logging in, navigating to "My Listings", verifying all personal listings are shown, deleting one, and confirming it no longer appears publicly.
+**独立测试**: 可直接通过登录、进入发布页面、填写所有必填字段、提交表单，并验证新信息出现在公开列表中来进行完整测试。
 
-**Acceptance Scenarios**:
+**验收场景**:
 
-1. **Given** a user is logged in and has posted listings, **When** they navigate to "My Listings", **Then** all their selling and wanted listings are displayed sorted by posting time
-2. **Given** a user is viewing "My Listings", **When** they click the delete button on one of their listings, **Then** a confirmation dialog appears, and upon confirmation the listing is removed from public view
-3. **Given** User A is logged in, **When** they attempt to delete a listing posted by User B (e.g., via direct API call), **Then** the system rejects the operation with "Permission denied"
-4. **Given** a listing has been deleted, **When** a visitor accesses the listing via a direct URL, **Then** the system shows "This listing has been removed or does not exist"
-
----
-
-### User Story 6 - Admin Dashboard (Priority: P2)
-
-Administrators can log in to a dedicated backend to review all listings, hide or delete inappropriate content, manage categories, and view platform statistics.
-
-**Why this priority**: An admin dashboard is necessary for content governance and platform maintenance. Given the user explicitly requested a backend management system, it is included as P2.
-
-**Independent Test**: Can be fully tested by logging in as an admin, verifying the dashboard loads, checking that all listings are visible, hiding a listing, and confirming it disappears from the public view.
-
-**Acceptance Scenarios**:
-
-1. **Given** an admin is logged into the backend, **When** they open the listings management page, **Then** all listings (active and hidden) are displayed with filtering and search
-2. **Given** an admin views a listing, **When** they click "Hide", **Then** the listing is no longer visible to the public but remains in the database
-3. **Given** an admin is in the category management section, **When** they add a new category "Rare Mounts", **Then** the new category appears in the public category filter
-4. **Given** an admin views the dashboard, **Then** platform statistics are displayed: total listings, total users, listings by category, listings in the last 7 days
+1. **假设** 用户已登录，**当** 点击"我要售卖"，**则** 展示表单，包含分类、标题、描述、价格、图片上传和联系方式字段
+2. **假设** 用户完整填写售卖表单，**当** 点击提交，**则** 系统保存信息，显示"发布成功"，信息出现在公开列表中
+3. **假设** 用户未填写标题或价格字段，**当** 尝试提交，**则** 系统显示验证错误并阻止提交
+4. **假设** 用户选择"游戏账号"分类，**当** 填写表单时，**则** 显示服务器、等级、角色名等额外字段
+5. **假设** 用户上传了图片，**当** 提交表单，**则** 图片保存在本地并与信息关联
 
 ---
 
-### User Story 7 - Responsive Multi-Device Support (Priority: P2)
+### 用户故事 4 - 发布求购信息 (优先级: P2)
 
-The platform provides a consistent and usable experience on both PC browsers (>= 1024px) and mobile browsers (< 768px).
+登录用户可以发布求购信息，描述希望购买的物品，包含预算价格和联系方式。
 
-**Why this priority**: The user explicitly requires both PC and mobile web support. Responsive design is a delivery requirement, not a core business feature.
+**为何此优先级**: 求购信息为集市增加了双向流动性。它们有价值，但对初始 MVP 而言不如售卖信息关键。
 
-**Independent Test**: Can be fully tested by opening the platform in a browser, using developer tools to switch between desktop and mobile viewports, and verifying layout adapts correctly.
+**独立测试**: 可直接通过登录、进入"发布求购"页面、填写表单，并验证求购信息出现在求购专区来进行完整测试。
 
-**Acceptance Scenarios**:
+**验收场景**:
 
-1. **Given** a visitor uses a PC browser (width > 1024px), **When** they view the listing page, **Then** listings are displayed in a multi-column grid with a horizontal navigation bar
-2. **Given** a visitor uses a mobile browser (width < 768px), **When** they view the listing page, **Then** listings are displayed in a single-column layout with a hamburger menu
-3. **Given** a user is on mobile viewing a listing detail, **When** they tap the "Contact Seller" button, **Then** the contact information is displayed with one-tap copy functionality
-4. **Given** a visitor uses a tablet (width 768-1024px), **When** they browse the platform, **Then** a two-column grid is used with appropriately sized touch targets
-
----
-
-### User Story 8 - Listing Details and Contact (Priority: P3)
-
-Users can click on a listing to view full details and see the poster's contact information.
-
-**Why this priority**: Detail pages enhance user experience but are not strictly required for the core marketplace flow. Contact information could theoretically be shown in the list view.
-
-**Independent Test**: Can be fully tested by clicking any listing card from the list and verifying all fields display correctly and contact info is accessible.
-
-**Acceptance Scenarios**:
-
-1. **Given** a visitor is on the listing page, **When** they click any listing card, **Then** they are taken to a detail page showing the full description, images, poster name, posting time, and contact info
-2. **Given** a visitor is on a listing detail page, **When** they click "Contact Seller", **Then** the seller's contact method (QQ / WeChat / phone) is displayed with a copy button
-3. **Given** a listing has multiple images, **When** a visitor clicks an image on the detail page, **Then** an image viewer opens supporting swipe/click navigation between images
+1. **假设** 用户已登录，**当** 点击"发布求购"，**则** 展示表单，包含分类、物品描述、预算价格范围和联系方式字段
+2. **假设** 用户完整填写求购表单，**当** 点击提交，**则** 系统保存求购信息并显示"发布成功"
+3. **假设** 求购信息包含500-1000的预算范围，**当** 其他用户浏览求购专区，**则** 预算显示为"预算: 500-1000元"
 
 ---
 
-## Edge Cases
+### 用户故事 5 - 管理与删除自己的信息 (优先级: P2)
 
-- What happens when a user inputs a description longer than the maximum allowed length (e.g., 10,000 characters)? Should the system truncate or reject?
-- How does the system handle a listing with uploaded images where one or more image files are corrupted or in an unsupported format?
-- What happens when 10,000+ users simultaneously browse the same popular listing? What caching strategy should be applied?
-- How does the system handle a user posting a listing with a price of 0 or a negative number?
-- How should the system respond when a user attempts to delete a listing that has already been deleted (e.g., double-clicking the delete button or refreshing the page after deletion)?
-- What happens when a visitor tries to access the admin dashboard without admin privileges?
-- How does the system handle duplicate postings where the same user submits nearly identical content within 5 minutes?
-- What happens when a user enters invalid contact information (e.g., "123" as a phone number)? Should format validation be enforced?
+登录用户可以查看自己发布的所有信息，并删除其中任何一条。用户不能删除他人发布的信息。
 
-## Requirements *(mandatory)*
+**为何此优先级**: 内容管理对用户信任和平台健康至关重要。用户必须能控制自己的帖子。但它不阻塞核心集市流程。
 
-### Functional Requirements
+**独立测试**: 可直接通过登录、进入"我的发布"、验证所有个人信息展示、删除一条，并确认它不再公开显示来进行完整测试。
 
-- **FR-001**: System MUST provide user registration, collecting username, password, and contact info; passwords MUST be encrypted
-- **FR-002**: System MUST provide user login/logout with session-based authentication; sessions MUST expire after 7 days of inactivity
-- **FR-003**: Authentication MUST only be required for posting, editing, and deleting listings; browsing and searching MUST be publicly accessible without login
-- **FR-004**: Logged-in users MUST be able to post selling listings containing: category, title, description, price, local image files, and contact info
-- **FR-005**: Logged-in users MUST be able to post wanted listings containing: category, item description, budget price, and contact info
-- **FR-006**: Logged-in users MUST be able to view all listings they have posted in a "My Listings" page
-- **FR-007**: Logged-in users MUST be able to delete their own listings; deletion MUST be a soft delete (status changed, not physically removed)
-- **FR-008**: The system MUST prevent users from deleting or modifying listings posted by other users
-- **FR-009**: All visitors MUST be able to browse public selling and wanted listings without authentication
-- **FR-010**: The listing list MUST support pagination with a configurable number of items per page (default 20)
-- **FR-011**: The listing list MUST support filtering by category (at minimum: Pet Equipment, Elixirs, Game Account, Other)
-- **FR-012**: The listing list MUST support keyword search across title and description fields
-- **FR-013**: The system MUST provide a listing detail page showing all listing information and poster contact details
-- **FR-014**: Images uploaded by users MUST be stored on the local filesystem; the system MUST validate file type (JPEG, PNG, WEBP) and size (max 5MB per image, max 5 images per listing)
-- **FR-015**: The frontend MUST implement responsive design adapting to PC (>= 1024px), tablet (768-1024px), and mobile (< 768px) viewports
-- **FR-016**: All forms MUST have client-side validation for required fields, format, and length
-- **FR-017**: The server MUST validate and sanitize all user inputs to prevent SQL injection and XSS attacks
-- **FR-018**: The system MUST provide an admin backend accessible only to users with admin role
-- **FR-019**: Admins MUST be able to view all listings, hide listings from public view, delete listings, and manage categories
-- **FR-020**: Admins MUST be able to view platform statistics including total listings, total users, and activity metrics
+**验收场景**:
 
-### Key Entities *(include if feature involves data)*
+1. **假设** 用户已登录且已有发布记录，**当** 进入"我的发布"页面，**则** 展示该用户所有售卖和求购信息，按发布时间排序
+2. **假设** 用户在"我的发布"列表中，**当** 点击某条信息的删除按钮，**则** 弹出确认对话框，确认后该信息不再公开显示
+3. **假设** 用户A已登录，**当** 尝试删除用户B发布的信息（例如通过直接调用API），**则** 系统拒绝操作，提示"权限不足"
+4. **假设** 某条信息已被删除，**当** 访客通过URL直接访问，**则** 系统提示"该信息已下架或不存在"
 
-- **User**: Represents a registered player. Attributes: ID, username, encrypted password, contact info, role (user/admin), registration time, last login time. Relationship: one-to-many with Listing.
-- **Listing**: Represents a posted item (selling or wanted). Attributes: ID, type (sell/wanted), category, title, description, price, image paths (local filesystem), contact info, poster ID (User), posting time, update time, status (active/hidden/deleted). Core business entity.
-- **Category**: Represents a product category. Attributes: ID, name, sort order, icon. Used to organize and filter listings.
+---
 
-## Success Criteria *(mandatory)*
+### 用户故事 6 - 管理后台 (优先级: P2)
 
-### Measurable Outcomes
+管理员可以登录专属后台，审核所有信息、隐藏或删除违规内容、管理分类，并查看平台统计数据。
 
-- **SC-001**: Users see the complete listing list within 2.5 seconds on standard network conditions (Largest Contentful Paint)
-- **SC-002**: 90% of users can complete a listing post (from clicking "Post" to success message) within 3 minutes
-- **SC-003**: API endpoints serving listing data respond within 200ms at p95 under 100 concurrent users
-- **SC-004**: Paginated list data renders within 500ms from request to fully rendered page
-- **SC-005**: Core user operations (browse, search, post, delete) succeed at 99% or higher rate on both PC and mobile without JavaScript errors or page crashes
-- **SC-006**: Image upload completes within 5 seconds for a 5MB image on a 4G network
+**为何此优先级**: 管理后台对内容治理和平台维护是必需的。用户明确要求后台管理系统，因此作为 P2 纳入。
 
-## Assumptions
+**独立测试**: 可直接通过管理员身份登录后台、验证仪表板加载、确认所有信息可见、隐藏一条信息，并确认它从公众视野消失来进行完整测试。
 
-- Users access the platform with modern browsers (Chrome >= 80, Safari >= 13, Firefox >= 75); Internet Explorer is not supported
-- The platform acts solely as an information intermediary and does not handle online payments, escrow, or transaction settlement
-- Users communicate and complete transactions through external channels (WeChat, QQ, phone) based on contact info exchanged on the platform
-- Initial data volume is expected to be under 10,000 listings; database design does not require sharding but should allow future scaling
-- The admin backend is accessed via a separate URL path (e.g., /admin) and uses the same authentication system with role-based access control
-- Image files are stored on the server's local filesystem; backup and disk space management are infrastructure concerns outside the application scope
+**验收场景**:
+
+1. **假设** 管理员已登录后台，**当** 打开信息管理页面，**则** 展示所有信息（正常和已隐藏），支持筛选和搜索
+2. **假设** 管理员查看某条信息，**当** 点击"隐藏"，**则** 该信息不再对公众可见但仍保留在数据库中
+3. **假设** 管理员在分类管理页面，**当** 添加新分类"稀有坐骑"，**则** 新分类出现在公众的分类筛选中
+4. **假设** 管理员查看仪表板，**则** 展示平台统计数据：总信息数、总用户数、各分类信息数、近7天发布数
+
+---
+
+### 用户故事 7 - 响应式多端适配 (优先级: P2)
+
+平台在PC浏览器（>= 1024px）和手机浏览器（< 768px）上均提供一致且可用的体验。
+
+**为何此优先级**: 用户明确要求PC和手机双端支持。响应式设计是交付要求，而非核心业务功能。
+
+**独立测试**: 可直接通过在浏览器中打开平台、使用开发者工具切换桌面和移动端视口、验证布局正确适配来进行完整测试。
+
+**验收场景**:
+
+1. **假设** 访客使用PC浏览器（宽度 > 1024px），**当** 查看列表页，**则** 以多列网格展示信息，导航栏水平排列
+2. **假设** 访客使用手机浏览器（宽度 < 768px），**当** 查看列表页，**则** 以单列布局展示信息，导航菜单折叠为汉堡图标
+3. **假设** 用户在手机端查看信息详情，**当** 点击"联系卖家"按钮，**则** 展示联系方式并支持一键复制
+4. **假设** 访客使用平板（宽度 768-1024px），**当** 浏览平台，**则** 使用双列网格，触摸目标尺寸适配平板
+
+---
+
+### 用户故事 8 - 信息详情与联系 (优先级: P3)
+
+用户可以点击某条信息查看完整详情并查看发布者的联系方式。
+
+**为何此优先级**: 详情页提升用户体验，但对核心集市流程并非严格必需。联系信息理论上可以在列表视图中展示。
+
+**独立测试**: 可直接通过从列表中点击任意信息卡片，验证所有字段正确显示且联系信息可获取来进行完整测试。
+
+**验收场景**:
+
+1. **假设** 访客在列表页，**当** 点击任意信息卡片，**则** 跳转到详情页，展示完整描述、图片、发布者昵称、发布时间和联系方式
+2. **假设** 访客在信息详情页，**当** 点击"联系卖家"，**则** 展示卖家的联系方式（QQ / 微信 / 手机号）并附带复制按钮
+3. **假设** 信息包含多张图片，**当** 访客在详情页点击图片，**则** 打开图片预览器，支持滑动/点击切换图片
+
+---
+
+## 边界情况
+
+- 当用户输入的描述超过最大允许长度（如10000字符）时，系统应截断还是拒绝？
+- 当信息包含上传图片但其中一张或多张文件损坏或格式不支持时，系统如何处理？
+- 当10000+用户同时浏览同一条热门信息时，应应用什么缓存策略？
+- 当用户发布价格为0或负数的信息时，系统如何处理？
+- 当用户尝试删除一条已被删除的信息时（例如双击删除按钮或删除后刷新页面），系统应如何响应？
+- 当访客尝试访问管理后台但没有管理员权限时，会发生什么？
+- 当同一用户在5分钟内提交几乎相同内容的重复信息时，系统如何处理？
+- 当用户输入无效的联系方式（如将"123"作为手机号）时，是否应强制执行格式验证？
+
+## 需求 *(必填)*
+
+### 功能需求
+
+- **FR-001**: 系统必须提供用户注册功能，收集用户名、密码和联系方式；密码必须加密存储
+- **FR-002**: 系统必须提供用户登录/登出功能，使用基于会话的认证；会话在7天不活动后过期
+- **FR-003**: 仅在发布、编辑和删除信息时需要认证；浏览和搜索必须无需登录即可公开访问
+- **FR-004**: 登录用户必须能够发布售卖信息，包含：分类、标题、描述、价格、本地图片文件和联系方式
+- **FR-005**: 登录用户必须能够发布求购信息，包含：分类、物品描述、预算价格和联系方式
+- **FR-006**: 登录用户必须能够在"我的发布"页面查看自己发布的所有信息
+- **FR-007**: 登录用户必须能够删除自己的信息；删除必须是软删除（状态变更，非物理删除）
+- **FR-008**: 系统必须阻止用户删除或修改他人发布的信息
+- **FR-009**: 所有访客必须能够在无需认证的情况下浏览公开的售卖和求购信息
+- **FR-010**: 信息列表必须支持分页，每页数量可配置（默认20条）
+- **FR-011**: 信息列表必须支持按分类筛选（至少包含：宠物装备、丹药、游戏账号、其他）
+- **FR-012**: 信息列表必须支持跨标题和描述字段的关键词搜索
+- **FR-013**: 系统必须提供信息详情页，展示所有信息内容和发布者联系方式
+- **FR-014**: 用户上传的图片必须存储在本地文件系统；系统必须验证文件类型（JPEG、PNG、WEBP）和大小（单图最大5MB，每条信息最多5张图）
+- **FR-015**: 前端必须实现响应式设计，适配PC（>= 1024px）、平板（768-1024px）和手机（< 768px）视口
+- **FR-016**: 所有表单必须具有客户端验证，验证必填项、格式和长度
+- **FR-017**: 服务端必须验证和清理所有用户输入，防止SQL注入和XSS攻击
+- **FR-018**: 系统必须提供仅限具有管理员角色的用户访问的管理后台
+- **FR-019**: 管理员必须能够查看所有信息、隐藏公众可见的信息、删除信息和管理分类
+- **FR-020**: 管理员必须能够查看平台统计数据，包括总信息数、总用户数和活动指标
+
+### 关键实体 *(如涉及数据则包含)*
+
+- **用户**: 代表已注册的玩家。属性：ID、用户名、加密密码、联系方式、角色（用户/管理员）、注册时间、最后登录时间。与信息为一对多关系。
+- **信息**: 代表发布的物品（售卖或求购）。属性：ID、类型（售卖/求购）、分类、标题、描述、价格、图片路径（本地文件系统）、联系方式、发布者ID（用户）、发布时间、更新时间、状态（正常/已隐藏/已删除）。核心业务实体。
+- **分类**: 代表商品分类。属性：ID、名称、排序权重、图标。用于组织和筛选信息。
+
+## 成功标准 *(必填)*
+
+### 可衡量成果
+
+- **SC-001**: 用户在标准网络条件下2.5秒内看到完整信息列表（最大内容绘制 LCP）
+- **SC-002**: 90%的用户能在3分钟内完成一条信息发布（从点击"发布"到成功提示）
+- **SC-003**: 在100并发用户下，提供信息数据的API端点p95响应时间不超过200ms
+- **SC-004**: 分页列表数据从请求到完整渲染不超过500ms
+- **SC-005**: 核心用户操作（浏览、搜索、发布、删除）在PC和手机上成功率均达到99%以上，无JavaScript错误或页面崩溃
+- **SC-006**: 在4G网络下，5MB图片的上传在5秒内完成
+
+## 假设
+
+- 用户使用现代浏览器（Chrome >= 80、Safari >= 13、Firefox >= 75）；不支持 Internet Explorer
+- 平台仅作为信息中介，不处理在线支付、担保交易或交易结算
+- 用户基于平台上交换的联系方式，通过微信、QQ、电话等外部渠道沟通和完成交易
+- 初期数据量预计在1万条信息以内；数据库设计不需要分片，但应允许未来扩展
+- 管理后台通过独立URL路径（如 /admin）访问，使用相同的认证系统并基于角色控制访问
+- 图片文件存储在服务器本地文件系统；备份和磁盘空间管理属于基础设施问题，超出应用范围

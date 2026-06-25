@@ -1,38 +1,38 @@
-# Specification Quality Checklist: Game Trading Marketplace
+# 规格质量检查清单：游戏交易集市平台
 
-**Purpose**: Validate specification completeness and quality before proceeding to planning
-**Created**: 2026-06-25
-**Feature**: [Link to spec.md](../spec.md)
+**目的**: 在进入规划阶段前验证规格说明的完整性和质量
+**创建日期**: 2026-06-25
+**功能**: [链接到 spec.md](../spec.md)
 
-## Content Quality
+## 内容质量
 
-- [x] No implementation details (languages, frameworks, APIs)
-- [x] Focused on user value and business needs
-- [x] Written for non-technical stakeholders
-- [x] All mandatory sections completed
+- [x] 无实现细节（语言、框架、API）
+- [x] 聚焦用户价值和业务需求
+- [x] 面向非技术利益相关者编写
+- [x] 所有必填章节已完成
 
-## Requirement Completeness
+## 需求完整性
 
-- [x] No [NEEDS CLARIFICATION] markers remain
-- [x] Requirements are testable and unambiguous
-- [x] Success criteria are measurable
-- [x] Success criteria are technology-agnostic (no implementation details)
-- [x] All acceptance scenarios are defined
-- [x] Edge cases are identified
-- [x] Scope is clearly bounded
-- [x] Dependencies and assumptions identified
+- [x] 无 [待澄清] 标记残留
+- [x] 需求可测试且无歧义
+- [x] 成功标准可衡量
+- [x] 成功标准与技术无关（无实现细节）
+- [x] 所有验收场景已定义
+- [x] 边界情况已识别
+- [x] 范围已清晰界定
+- [x] 依赖和假设已识别
 
-## Feature Readiness
+## 功能就绪度
 
-- [x] All functional requirements have clear acceptance criteria
-- [x] User scenarios cover primary flows
-- [x] Feature meets measurable outcomes defined in Success Criteria
-- [x] No implementation details leak into specification
+- [x] 所有功能需求具有明确的验收标准
+- [x] 用户场景覆盖主要流程
+- [x] 功能满足成功标准中定义的可衡量成果
+- [x] 无实现细节泄露到规格说明中
 
-## Notes
+## 备注
 
-- Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`
-- Authentication clarified to username/password only with session-based auth
-- Image storage clarified to local filesystem with validation constraints
-- Admin dashboard included as P2 user story with full management capabilities
-- All 3 clarification questions resolved; no deferred items
+- 标记为未完成的项目需要在执行 `/speckit-clarify` 或 `/speckit-plan` 前更新规格
+- 认证方式已明确为仅用户名密码，使用基于会话的认证
+- 图片存储已明确为本地文件系统，带验证约束
+- 管理后台作为 P2 用户故事纳入，具备完整管理能力
+- 所有3个澄清问题已解决；无遗留项目
