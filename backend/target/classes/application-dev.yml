@@ -1,0 +1,26 @@
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/xiaoyao?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  web:
+    resources:
+      static-locations:
+        - classpath:/static/
+        - file:${user.dir}/uploads/
+
+server:
+  port: 8080
+  error:
+    include-message: always
+
+upload:
+  path: ${user.dir}/uploads/listings
