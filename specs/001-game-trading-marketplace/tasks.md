@@ -20,10 +20,10 @@
 
 **目的**: 项目初始化和基础结构搭建
 
-- [ ] T001 创建后端项目结构：`backend/pom.xml`，包含 Spring Boot 3.2、MyBatis-Plus、Spring Security、MySQL 驱动依赖
-- [ ] T002 创建前端项目结构：`frontend/package.json`，包含 Vue 3、Element Plus、Vite、Pinia、Vue Router、Axios
-- [ ] T003 [P] 创建 `uploads/` 目录用于本地图片存储
-- [ ] T004 [P] 配置 `backend/src/main/resources/application.yml` 和 `application-dev.yml`，设置数据库和上传参数
+- [X] T001 创建后端项目结构：`backend/pom.xml`，包含 Spring Boot 3.2、MyBatis-Plus、Spring Security、MySQL 驱动依赖
+- [X] T002 创建前端项目结构：`frontend/package.json`，包含 Vue 3、Element Plus、Vite、Pinia、Vue Router、Axios
+- [X] T003 [P] 创建 `uploads/` 目录用于本地图片存储
+- [X] T004 [P] 配置 `backend/src/main/resources/application.yml` 和 `application-dev.yml`，设置数据库和上传参数
 
 ---
 
@@ -33,15 +33,15 @@
 
 **⚠️ 关键**: 此阶段完成前，不能开始任何用户故事开发
 
-- [ ] T005 [P] 创建数据库表：`sys_user`、`listing`、`category` 及索引（执行 data-model.md 中的 SQL）
-- [ ] T006 [P] 插入初始分类数据和管理员账号到数据库
-- [ ] T007 创建 `backend/src/main/java/com/xiaoyao/entity/User.java` — 用户实体，带 MyBatis-Plus 注解
-- [ ] T008 创建 `backend/src/main/java/com/xiaoyao/entity/Listing.java` — 信息实体，带 MyBatis-Plus 注解
-- [ ] T009 创建 `backend/src/main/java/com/xiaoyao/entity/Category.java` — 分类实体，带 MyBatis-Plus 注解
-- [ ] T010 创建 `backend/src/main/java/com/xiaoyao/mapper/UserMapper.java` — MyBatis-Plus 基础 Mapper（用户）
-- [ ] T011 创建 `backend/src/main/java/com/xiaoyao/mapper/ListingMapper.java` — MyBatis-Plus 基础 Mapper（信息）
-- [ ] T012 创建 `backend/src/main/java/com/xiaoyao/mapper/CategoryMapper.java` — MyBatis-Plus 基础 Mapper（分类）
-- [ ] T013 创建 `backend/src/main/java/com/xiaoyao/config/MyBatisPlusConfig.java` — MyBatis-Plus 分页插件、SQL 性能分析插件（打印慢查询 >100ms）、元对象处理器配置
+- [X] T005 [P] 创建数据库表：`sys_user`、`listing`、`category` 及索引（执行 data-model.md 中的 SQL）
+- [X] T006 [P] 插入初始分类数据和管理员账号到数据库
+- [X] T007 创建 `backend/src/main/java/com/xiaoyao/entity/User.java` — 用户实体，带 MyBatis-Plus 注解
+- [X] T008 创建 `backend/src/main/java/com/xiaoyao/entity/Listing.java` — 信息实体，带 MyBatis-Plus 注解
+- [X] T009 创建 `backend/src/main/java/com/xiaoyao/entity/Category.java` — 分类实体，带 MyBatis-Plus 注解
+- [X] T010 创建 `backend/src/main/java/com/xiaoyao/mapper/UserMapper.java` — MyBatis-Plus 基础 Mapper（用户）
+- [X] T011 创建 `backend/src/main/java/com/xiaoyao/mapper/ListingMapper.java` — MyBatis-Plus 基础 Mapper（信息）
+- [X] T012 创建 `backend/src/main/java/com/xiaoyao/mapper/CategoryMapper.java` — MyBatis-Plus 基础 Mapper（分类）
+- [X] T013 创建 `backend/src/main/java/com/xiaoyao/config/MyBatisPlusConfig.java` — MyBatis-Plus 分页插件、SQL 性能分析插件（打印慢查询 >100ms）、元对象处理器配置
 - [ ] T014 创建 `backend/src/main/java/com/xiaoyao/config/SecurityConfig.java` — Spring Security 配置：公开端点放行、受保护路由需认证、BCrypt 密码编码器；配置 SQL 注入过滤规则（MyBatis-Plus 参数化查询已防护，额外配置输入字符黑名单）
 - [ ] T015 创建 `backend/src/main/java/com/xiaoyao/config/WebMvcConfig.java` — 跨域配置和 `/uploads/**` 静态资源映射
 - [ ] T016 创建 `backend/src/main/java/com/xiaoyao/vo/Result.java` — 统一 API 响应包装类（code, message, data）
