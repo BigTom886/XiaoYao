@@ -10,6 +10,9 @@ export default defineConfig({
     }
   },
   server: {
+    // host: true 让 Vite 监听 0.0.0.0（所有网卡），局域网内的手机才能访问
+    // 默认只监听 localhost，只有本机能访问
+    host: true,
     port: 5173,
     proxy: {
       '/api': {

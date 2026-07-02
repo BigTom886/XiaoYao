@@ -20,10 +20,10 @@
 
 **目的**: 项目初始化和基础结构搭建
 
-- [X] T001 创建后端项目结构：`backend/pom.xml`，包含 Spring Boot 3.2、MyBatis-Plus、Spring Security、MySQL 驱动依赖
-- [X] T002 创建前端项目结构：`frontend/package.json`，包含 Vue 3、Element Plus、Vite、Pinia、Vue Router、Axios
-- [X] T003 [P] 创建 `uploads/` 目录用于本地图片存储
-- [X] T004 [P] 配置 `backend/src/main/resources/application.yml` 和 `application-dev.yml`，设置数据库和上传参数
+- [x] T001 创建后端项目结构：`backend/pom.xml`，包含 Spring Boot 3.2、MyBatis-Plus、Spring Security、MySQL 驱动依赖
+- [x] T002 创建前端项目结构：`frontend/package.json`，包含 Vue 3、Element Plus、Vite、Pinia、Vue Router、Axios
+- [x] T003 [P] 创建 `uploads/` 目录用于本地图片存储
+- [x] T004 [P] 配置 `backend/src/main/resources/application.yml` 和 `application-dev.yml`，设置数据库和上传参数
 
 ---
 
@@ -33,24 +33,24 @@
 
 **⚠️ 关键**: 此阶段完成前，不能开始任何用户故事开发
 
-- [X] T005 [P] 创建数据库表：`sys_user`、`listing`、`category` 及索引（执行 data-model.md 中的 SQL）
-- [X] T006 [P] 插入初始分类数据和管理员账号到数据库
-- [X] T007 创建 `backend/src/main/java/com/xiaoyao/entity/User.java` — 用户实体，带 MyBatis-Plus 注解
-- [X] T008 创建 `backend/src/main/java/com/xiaoyao/entity/Listing.java` — 信息实体，带 MyBatis-Plus 注解
-- [X] T009 创建 `backend/src/main/java/com/xiaoyao/entity/Category.java` — 分类实体，带 MyBatis-Plus 注解
-- [X] T010 创建 `backend/src/main/java/com/xiaoyao/mapper/UserMapper.java` — MyBatis-Plus 基础 Mapper（用户）
-- [X] T011 创建 `backend/src/main/java/com/xiaoyao/mapper/ListingMapper.java` — MyBatis-Plus 基础 Mapper（信息）
-- [X] T012 创建 `backend/src/main/java/com/xiaoyao/mapper/CategoryMapper.java` — MyBatis-Plus 基础 Mapper（分类）
-- [X] T013 创建 `backend/src/main/java/com/xiaoyao/config/MyBatisPlusConfig.java` — MyBatis-Plus 分页插件、SQL 性能分析插件（打印慢查询 >100ms）、元对象处理器配置
-- [ ] T014 创建 `backend/src/main/java/com/xiaoyao/config/SecurityConfig.java` — Spring Security 配置：公开端点放行、受保护路由需认证、BCrypt 密码编码器；配置 SQL 注入过滤规则（MyBatis-Plus 参数化查询已防护，额外配置输入字符黑名单）
-- [ ] T015 创建 `backend/src/main/java/com/xiaoyao/config/WebMvcConfig.java` — 跨域配置和 `/uploads/**` 静态资源映射
-- [ ] T016 创建 `backend/src/main/java/com/xiaoyao/vo/Result.java` — 统一 API 响应包装类（code, message, data）
-- [ ] T017 创建 `backend/src/main/java/com/xiaoyao/exception/GlobalExceptionHandler.java` — 全局异常处理器，返回统一错误响应，隐藏内部堆栈信息
-- [ ] T018 创建 `frontend/src/utils/request.ts` — Axios 实例，配置基础 URL、请求/响应拦截器、错误处理
-- [ ] T019 创建 `frontend/src/stores/user.ts` — Pinia 状态管理，用户认证状态
-- [ ] T020 创建 `frontend/src/router/index.ts` — Vue Router 配置，含认证/管理员路由守卫
-- [ ] T020a [P] 创建 `backend/src/test/java/com/xiaoyao/config/TestConfig.java` — 测试基础配置和工具类
-- [ ] T020b [P] 添加 `backend/pom.xml` 测试依赖：JUnit 5、Mockito、Spring Security Test、H2（内存数据库用于测试）
+- [x] T005 [P] 创建数据库表：`sys_user`、`listing`、`category` 及索引（执行 data-model.md 中的 SQL）
+- [x] T006 [P] 插入初始分类数据和管理员账号到数据库
+- [x] T007 创建 `backend/src/main/java/com/xiaoyao/entity/User.java` — 用户实体，带 MyBatis-Plus 注解
+- [x] T008 创建 `backend/src/main/java/com/xiaoyao/entity/Listing.java` — 信息实体，带 MyBatis-Plus 注解
+- [x] T009 创建 `backend/src/main/java/com/xiaoyao/entity/Category.java` — 分类实体，带 MyBatis-Plus 注解
+- [x] T010 创建 `backend/src/main/java/com/xiaoyao/mapper/UserMapper.java` — MyBatis-Plus 基础 Mapper（用户）
+- [x] T011 创建 `backend/src/main/java/com/xiaoyao/mapper/ListingMapper.java` — MyBatis-Plus 基础 Mapper（信息）
+- [x] T012 创建 `backend/src/main/java/com/xiaoyao/mapper/CategoryMapper.java` — MyBatis-Plus 基础 Mapper（分类）
+- [x] T013 创建 `backend/src/main/java/com/xiaoyao/config/MyBatisPlusConfig.java` — MyBatis-Plus 分页插件、SQL 性能分析插件（打印慢查询 >100ms）、元对象处理器配置
+- [x] T014 创建 `backend/src/main/java/com/xiaoyao/config/SecurityConfig.java` — Spring Security 配置：公开端点放行、受保护路由需认证、BCrypt 密码编码器；配置 SQL 注入过滤规则（MyBatis-Plus 参数化查询已防护，额外配置输入字符黑名单）
+- [x] T015 创建 `backend/src/main/java/com/xiaoyao/config/WebMvcConfig.java` — 跨域配置和 `/uploads/**` 静态资源映射
+- [x] T016 创建 `backend/src/main/java/com/xiaoyao/vo/Result.java` — 统一 API 响应包装类（code, message, data）
+- [x] T017 创建 `backend/src/main/java/com/xiaoyao/exception/GlobalExceptionHandler.java` — 全局异常处理器，返回统一错误响应，隐藏内部堆栈信息
+- [x] T018 创建 `frontend/src/utils/request.ts` — Axios 实例，配置基础 URL、请求/响应拦截器、错误处理
+- [x] T019 创建 `frontend/src/stores/user.ts` — Pinia 状态管理，用户认证状态
+- [x] T020 创建 `frontend/src/router/index.ts` — Vue Router 配置，含认证/管理员路由守卫
+- [x] T020a [P] 创建 `backend/src/test/java/com/xiaoyao/config/TestConfig.java` — 测试基础配置和工具类
+- [x] T020b [P] 添加 `backend/pom.xml` 测试依赖：JUnit 5、Mockito、Spring Security Test、H2（内存数据库用于测试）
 
 **检查点**: 基础架构就绪 — 数据库表已创建、基础实体和 Mapper 已配置、安全和 API 基础设施已就位
 
@@ -69,14 +69,14 @@
 
 ### 用户故事 1 实现
 
-- [ ] T021 [P] [US1] 创建 `backend/src/main/java/com/xiaoyao/service/CategoryService.java` — 查询所有正常分类
-- [ ] T022 [P] [US1] 创建 `backend/src/main/java/com/xiaoyao/service/ListingService.java` — 分页查询公开信息，按类型/分类/关键词筛选；关键词搜索使用 MySQL `LIKE CONCAT('%', keyword, '%')` 匹配标题和描述（配合 `idx_title` 索引），预留 Elasticsearch 扩展接口
-- [ ] T023 [P] [US1] 创建 `backend/src/main/java/com/xiaoyao/controller/CategoryController.java` — `GET /api/categories` 接口
-- [ ] T024 [US1] 创建 `backend/src/main/java/com/xiaoyao/controller/ListingController.java` — `GET /api/listings` 和 `GET /api/listings/{id}` 接口
-- [ ] T025 [P] [US1] 创建 `frontend/src/api/listing.ts` — 获取信息列表和分类的 API 函数
-- [ ] T026 [P] [US1] 创建 `frontend/src/views/home/ListingList.vue` — 首页：信息卡片、分类筛选标签、搜索栏、分页
-- [ ] T027 [US1] 创建 `frontend/src/components/ListingCard.vue` — 可复用的信息卡片组件，展示标题、价格、分类、时间
-- [ ] T028 [US1] 在 ListingList.vue 中实现响应式网格布局：多列（PC）、双列（平板）、单列（手机）
+- [x] T021 [P] [US1] 创建 `backend/src/main/java/com/xiaoyao/service/CategoryService.java` — 查询所有正常分类
+- [x] T022 [P] [US1] 创建 `backend/src/main/java/com/xiaoyao/service/ListingService.java` — 分页查询公开信息，按类型/分类/关键词筛选；关键词搜索使用 MySQL `LIKE CONCAT('%', keyword, '%')` 匹配标题和描述（配合 `idx_title` 索引），预留 Elasticsearch 扩展接口
+- [x] T023 [P] [US1] 创建 `backend/src/main/java/com/xiaoyao/controller/CategoryController.java` — `GET /api/categories` 接口
+- [x] T024 [US1] 创建 `backend/src/main/java/com/xiaoyao/controller/ListingController.java` — `GET /api/listings` 和 `GET /api/listings/{id}` 接口
+- [x] T025 [P] [US1] 创建 `frontend/src/api/listing.ts` — 获取信息列表和分类的 API 函数
+- [x] T026 [P] [US1] 创建 `frontend/src/views/home/ListingList.vue` — 首页：信息卡片、分类筛选标签、搜索栏、分页
+- [x] T027 [US1] 创建 `frontend/src/components/ListingCard.vue` — 可复用的信息卡片组件，展示标题、价格、分类、时间
+- [x] T028 [US1] 在 ListingList.vue 中实现响应式网格布局：多列（PC）、双列（平板）、单列（手机）
 
 **检查点**: 此时用户故事 1 应可独立运行和测试。访客可以浏览、筛选、搜索和分页查看信息。
 
@@ -95,13 +95,13 @@
 
 ### 用户故事 2 实现
 
-- [ ] T029 [P] [US2] 创建 `backend/src/main/java/com/xiaoyao/dto/RegisterRequest.java` 和 `LoginRequest.java` — 认证请求 DTO；在 DTO 上添加 `@Valid` 和 `@Pattern(regexp="^(?=.*[a-zA-Z])(?=.*\\d).{8,}$")` 实现密码复杂度校验（统一所有密码验证逻辑，避免多处重复）
-- [ ] T030 [P] [US2] 创建 `backend/src/main/java/com/xiaoyao/service/UserService.java` — 注册（校验用户名唯一性、BCrypt 加密）、登录验证
-- [ ] T031 [US2] 创建 `backend/src/main/java/com/xiaoyao/controller/AuthController.java` — `POST /api/auth/register`、`POST /api/auth/login`、`POST /api/auth/logout`、`GET /api/auth/me`
-- [ ] T032 [P] [US2] 创建 `frontend/src/api/auth.ts` — 注册、登录、登出、获取当前用户的 API 函数
-- [ ] T033 [P] [US2] 创建 `frontend/src/views/user/Register.vue` — 注册表单，客户端验证复用与后端一致的密码规则
-- [ ] T034 [P] [US2] 创建 `frontend/src/views/user/Login.vue` — 登录表单
-- [ ] T035 [US2] 创建 `frontend/src/components/AppHeader.vue` — 导航栏显示登录/注册或用户头像及登出
+- [x] T029 [P] [US2] 创建 `backend/src/main/java/com/xiaoyao/dto/RegisterRequest.java` 和 `LoginRequest.java` — 认证请求 DTO；在 DTO 上添加 `@Valid` 和 `@Pattern(regexp="^(?=.*[a-zA-Z])(?=.*\\d).{8,}$")` 实现密码复杂度校验（统一所有密码验证逻辑，避免多处重复）
+- [x] T030 [P] [US2] 创建 `backend/src/main/java/com/xiaoyao/service/UserService.java` — 注册（校验用户名唯一性、BCrypt 加密）、登录验证
+- [x] T031 [US2] 创建 `backend/src/main/java/com/xiaoyao/controller/AuthController.java` — `POST /api/auth/register`、`POST /api/auth/login`、`POST /api/auth/logout`、`GET /api/auth/me`
+- [x] T032 [P] [US2] 创建 `frontend/src/api/auth.ts` — 注册、登录、登出、获取当前用户的 API 函数
+- [x] T033 [P] [US2] 创建 `frontend/src/views/user/Register.vue` — 注册表单，客户端验证复用与后端一致的密码规则
+- [x] T034 [P] [US2] 创建 `frontend/src/views/user/Login.vue` — 登录表单
+- [x] T035 [US2] 创建 `frontend/src/components/AppHeader.vue` — 导航栏显示登录/注册或用户头像及登出
 
 **检查点**: 此时用户故事 1 和 2 应可独立运行。访客可以浏览；注册用户可登录和登出。
 
@@ -120,14 +120,14 @@
 
 ### 用户故事 3 实现
 
-- [ ] T036 [P] [US3] 创建 `backend/src/main/java/com/xiaoyao/dto/ListingRequest.java` — 创建/更新信息的 DTO
-- [ ] T037 [P] [US3] 扩展 `ListingService.java` — `createListing` 方法，关联当前用户，验证必填字段
-- [ ] T038 [US3] 在 `ListingController.java` 中添加 `POST /api/listings` — 需认证的信息发布接口
-- [ ] T039 [US3] 创建 `backend/src/main/java/com/xiaoyao/service/FileStorageService.java` — 上传图片保存到 `uploads/listings/{date}/{uuid}.{ext}`，验证类型（JPEG/PNG/WEBP）和大小（<=5MB）
-- [ ] T040 [US3] 在 `ListingController.java` 中添加 `POST /api/listings/{id}/images` — 多文件图片上传
-- [ ] T041 [P] [US3] 更新 `frontend/src/api/listing.ts` — 添加 `createListing` 和 `uploadImages` 函数
-- [ ] T042 [P] [US3] 创建 `frontend/src/views/listing/CreateListing.vue` — 售卖发布表单：分类选择、标题、描述、价格、图片上传（最多5张）、联系方式、游戏账号类条件字段（服务器、等级、角色）
-- [ ] T043 [US3] 创建 `frontend/src/components/ImageUploader.vue` — 可复用的图片上传组件，支持预览和删除
+- [x] T036 [P] [US3] 创建 `backend/src/main/java/com/xiaoyao/dto/ListingRequest.java` — 创建/更新信息的 DTO
+- [x] T037 [P] [US3] 扩展 `ListingService.java` — `createListing` 方法，关联当前用户，验证必填字段
+- [x] T038 [US3] 在 `ListingController.java` 中添加 `POST /api/listings` — 需认证的信息发布接口
+- [x] T039 [US3] 创建 `backend/src/main/java/com/xiaoyao/service/FileStorageService.java` — 上传图片保存到 `uploads/listings/{date}/{uuid}.{ext}`，验证类型（JPEG/PNG/WEBP）和大小（<=5MB）
+- [x] T040 [US3] 在 `ListingController.java` 中添加 `POST /api/listings/{id}/images` — 多文件图片上传
+- [x] T041 [P] [US3] 更新 `frontend/src/api/listing.ts` — 添加 `createListing` 和 `uploadImages` 函数
+- [x] T042 [P] [US3] 创建 `frontend/src/views/listing/CreateListing.vue` — 售卖发布表单：分类选择、标题、描述、价格、图片上传（最多5张）、联系方式、游戏账号类条件字段（服务器、等级、角色）
+- [x] T043 [US3] 创建 `frontend/src/components/ImageUploader.vue` — 可复用的图片上传组件，支持预览和删除
 
 **检查点**: 此时用户故事 1、2、3 应可运行。用户可以浏览和发布售卖信息。
 
@@ -141,10 +141,10 @@
 
 ### 用户故事 4 实现
 
-- [ ] T044 [US4] 复用 `ListingRequest.java` 和 `ListingService.createListing` — 传入 `type=2` 表示求购
-- [ ] T045 [US4] 复用 `POST /api/listings` 接口 — 前端发送 `type: 2`
-- [ ] T046 [US4] 创建 `frontend/src/views/listing/CreateWanted.vue` — 求购发布表单：分类、描述、预算价格、联系方式（复用 CreateListing 组件）
-- [ ] T047 [US4] 更新 `frontend/src/views/home/ListingList.vue` — 添加类型筛选标签（"全部"/"售卖"/"求购"）
+- [x] T044 [US4] 复用 `ListingRequest.java` 和 `ListingService.createListing` — 传入 `type=2` 表示求购
+- [x] T045 [US4] 复用 `POST /api/listings` 接口 — 前端发送 `type: 2`
+- [x] T046 [US4] 创建 `frontend/src/views/listing/CreateWanted.vue` — 求购发布表单：分类、描述、预算价格、联系方式（复用 CreateListing 组件）
+- [x] T047 [US4] 更新 `frontend/src/views/home/ListingList.vue` — 添加类型筛选标签（"全部"/"售卖"/"求购"）
 
 **检查点**: 用户故事 1-4 可运行。平台同时支持售卖和求购信息。
 
@@ -158,8 +158,8 @@
 
 ### 用户故事 5 实现
 
-- [ ] T048 [US5] 扩展 `ListingService.java` — `getMyListings(userId, page, size)`、`deleteMyListing(id, userId)` 含所有权验证
-- [ ] T049 [US5] 在 `ListingController.java` 中添加 `GET /api/listings/my` 和 `DELETE /api/listings/{id}`
+- [x] T048 [US5] 扩展 `ListingService.java` — `getMyListings(userId, page, size)`、`deleteMyListing(id, userId)` 含所有权验证
+- [x] T049 [US5] 在 `ListingController.java` 中添加 `GET /api/listings/my` 和 `DELETE /api/listings/{id}`
 - [ ] T050 [P] [US5] 创建 `frontend/src/views/user/MyListings.vue` — 用户信息的表格/网格展示，含删除按钮和确认对话框
 - [ ] T051 [US5] 在 `frontend/src/router/index.ts` 和导航栏中添加"我的发布"路由和链接
 
