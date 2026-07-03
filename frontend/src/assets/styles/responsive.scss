@@ -1,0 +1,446 @@
+// ============================================================================
+// 响应式样式基础
+// ----------------------------------------------------------------------------
+// 目标：为整个前端提供统一的断点、工具类和 SCSS mixin，避免每个组件各自定义
+//       媒体查询、断点数字散布在各处不好维护。
+//
+// 断点划分（与规格里 SC 相关目标一致）：
+//   - mobile   : < 768px      手机
+//   - tablet   : 768~1023px   平板 / 折叠
+//   - desktop  : >= 1024px    PC
+//
+// 使用方式：
+//   1. 工具类：直接在模板里加 class，例如
+//        <div class="container">…</div>
+//        <div class="grid grid-cols-1 grid-cols-md-2 grid-cols-lg-4">…</div>
+//        <button class="hide-mobile">仅 PC 显示</button>
+//
+//   2. SCSS mixin：在组件 <style lang="scss" scoped> 里
+//        @use "@/assets/styles/responsive" as *;
+//        .card { padding: 24px; @include mobile { padding: 12px; } }
+//
+//   3. CSS 变量：在任意 CSS 里都能读到（甚至在 JS 里通过 getComputedStyle 拿到）
+//        padding: var(--gap-md);
+// ============================================================================
+
+
+// ============================================================================
+// 一、断点常量（SCSS 变量，仅在 .scss 文件中可用）
+// ----------------------------------------------------------------------------
+// 为什么用 SCSS 变量而不是 CSS 变量？
+//   媒体查询里不能用 CSS 变量（`@media (min-width: var(--bp))` 无效），
+//   所以断点必须编译时确定 —— 只能用 SCSS 变量。
+// ============================================================================
+$breakpoint-mobile-max: 767px;   // 小于等于该值为手机
+$breakpoint-tablet-min: 768px;
+$breakpoint-tablet-max: 1023px;
+$breakpoint-desktop-min: 1024px; // 大于等于该值为 PC
+
+
+// ============================================================================
+// 二、SCSS Mixin —— 在组件里用 @include mobile { … } 更简洁
+// ----------------------------------------------------------------------------
+// @mixin：SCSS 特性，定义一段可复用样式片段
+// @content：占位符，调用方传进来的样式块会被插入到这里
+// ============================================================================
+@mixin mobile
+{
+    @media (max-width: $breakpoint-mobile-max)
+    {
+        @content;
+    }
+}
+
+@mixin tablet
+{
+    @media (min-width: $breakpoint-tablet-min) and (max-width: $breakpoint-tablet-max)
+    {
+        @content;
+    }
+}
+
+@mixin desktop
+{
+    @media (min-width: $breakpoint-desktop-min)
+    {
+        @content;
+    }
+}
+
+// "非 PC"（手机 + 平板）—— 有些样式在两个非桌面场景下一致
+@mixin below-desktop
+{
+    @media (max-width: $breakpoint-tablet-max)
+    {
+        @content;
+    }
+}
+
+// "非手机"（平板 + PC）
+@mixin above-mobile
+{
+    @media (min-width: $breakpoint-tablet-min)
+    {
+        @content;
+    }
+}
+
+
+// ============================================================================
+// 三、CSS 全局变量 —— 在任意 CSS 文件（含普通 .vue 里的 <style> 无需 lang）都能用
+// ----------------------------------------------------------------------------
+// :root 选择器指向 <html>，其上定义的 --name 变量能被所有子元素继承
+// 使用：`color: var(--color-primary);` 或 `padding: var(--gap-md);`
+// ============================================================================
+:root
+{
+    // 断点（供 JS 通过 getComputedStyle(root).getPropertyValue('--bp-mobile-max') 读取）
+    --bp-mobile-max: 767px;
+    --bp-tablet-min: 768px;
+    --bp-desktop-min: 1024px;
+
+    // 主题色（与 Element Plus 默认色系保持一致，便于混用）
+    --color-primary: #409eff;
+    --color-success: #67c23a;
+    --color-warning: #e6a23c;
+    --color-danger:  #f56c6c;
+    --color-info:    #909399;
+
+    // 文字色
+    --text-primary:   #303133;
+    --text-regular:   #606266;
+    --text-secondary: #909399;
+    --text-placeholder: #c0c4cc;
+
+    // 边框色
+    --border-base:   #dcdfe6;
+    --border-light:  #e4e7ed;
+    --border-lighter:#ebeef5;
+
+    // 背景色
+    --bg-page: #f5f7fa;
+    --bg-card: #ffffff;
+
+    // 间距（4 的倍数，方便记忆）
+    --gap-xs: 4px;
+    --gap-sm: 8px;
+    --gap-md: 16px;
+    --gap-lg: 24px;
+    --gap-xl: 32px;
+
+    // 圆角
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+
+    // 阴影
+    --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.04);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+
+    // 最大内容宽度（PC 端居中容器）
+    --container-max: 1200px;
+
+    // 触摸目标最小尺寸（WCAG 2.1 AAA 建议 44x44px）
+    --touch-min: 44px;
+}
+
+
+// ============================================================================
+// 四、容器（居中 + 内边距 + 响应式收窄）
+// ----------------------------------------------------------------------------
+// 用于页面主区域包裹，PC 上最大 1200px 居中，手机上占满并留 16px 内边距
+// ============================================================================
+.container
+{
+    width: 100%;
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding: 0 var(--gap-lg);
+    box-sizing: border-box;
+
+    @include mobile
+    {
+        padding: 0 var(--gap-md);
+    }
+}
+
+
+// ============================================================================
+// 五、显示 / 隐藏工具类 —— 快速在不同视口下隐藏元素
+// ============================================================================
+.hide-mobile
+{
+    @include mobile
+    {
+        display: none !important;
+    }
+}
+
+.hide-tablet
+{
+    @include tablet
+    {
+        display: none !important;
+    }
+}
+
+.hide-desktop
+{
+    @include desktop
+    {
+        display: none !important;
+    }
+}
+
+// "只在手机显示" / "只在 PC 显示"
+.only-mobile
+{
+    @include above-mobile
+    {
+        display: none !important;
+    }
+}
+
+.only-desktop
+{
+    @include below-desktop
+    {
+        display: none !important;
+    }
+}
+
+
+// ============================================================================
+// 六、响应式网格 —— 卡片列表最常用
+// ----------------------------------------------------------------------------
+// 用法：<div class="grid grid-cols-1 grid-cols-md-2 grid-cols-lg-4">
+//   手机 1 列 → 平板 2 列 → PC 4 列
+//   命名规律：grid-cols-{n} 是默认（手机），加 md- 是平板起，加 lg- 是 PC 起
+// ============================================================================
+.grid
+{
+    display: grid;
+    gap: var(--gap-md);
+
+    @include above-mobile
+    {
+        gap: var(--gap-lg);
+    }
+}
+
+// 生成 1/2/3/4/5/6 列的类
+// SCSS @for：编译时循环，生成一批相似的类
+@for $i from 1 through 6
+{
+    .grid-cols-#{$i} { grid-template-columns: repeat($i, minmax(0, 1fr)); }
+    .grid-cols-md-#{$i}
+    {
+        @include above-mobile { grid-template-columns: repeat($i, minmax(0, 1fr)); }
+    }
+    .grid-cols-lg-#{$i}
+    {
+        @include desktop { grid-template-columns: repeat($i, minmax(0, 1fr)); }
+    }
+}
+
+
+// ============================================================================
+// 七、Flex 工具类 —— 快速排版
+// ============================================================================
+.flex          { display: flex; }
+.flex-col      { flex-direction: column; }
+.flex-wrap     { flex-wrap: wrap; }
+.flex-center   { display: flex; align-items: center; justify-content: center; }
+.flex-between  { display: flex; align-items: center; justify-content: space-between; }
+.flex-1        { flex: 1; min-width: 0; }  // min-width: 0 防止 flex 子元素撑破容器
+
+.gap-xs { gap: var(--gap-xs); }
+.gap-sm { gap: var(--gap-sm); }
+.gap-md { gap: var(--gap-md); }
+.gap-lg { gap: var(--gap-lg); }
+
+
+// ============================================================================
+// 八、文字工具类
+// ============================================================================
+.text-center { text-align: center; }
+.text-right  { text-align: right; }
+
+// 单行省略
+.ellipsis
+{
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+// 多行省略（-webkit-line-clamp 是通用做法，主流浏览器均支持）
+.ellipsis-2
+{
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+
+
+// ============================================================================
+// 九、触摸目标最小尺寸 —— WCAG 与手机可用性要求
+// ----------------------------------------------------------------------------
+// 手机上按钮、图标最好不小于 44x44，否则容易点错
+// Element Plus 的 default size 已经足够，仅在必要时应用此类
+// ============================================================================
+.touch-target
+{
+    min-width: var(--touch-min);
+    min-height: var(--touch-min);
+}
+
+
+// ============================================================================
+// 十、基础排版：让整站页面在手机上更适配
+// ----------------------------------------------------------------------------
+// 这些是很轻量的全局修正，不会覆盖 Element Plus 组件样式
+// ============================================================================
+html, body
+{
+    margin: 0;
+    padding: 0;
+    background: var(--bg-page);
+    color: var(--text-primary);
+    // -webkit-text-size-adjust：防止 iOS Safari 在横屏时自动放大文字
+    -webkit-text-size-adjust: 100%;
+}
+
+// 图片默认块级，避免行内基线留白；同时最大不超容器
+img
+{
+    max-width: 100%;
+    display: block;
+}
+
+// 手机上禁用文本自动放大，同时收敛默认字号
+@include mobile
+{
+    html
+    {
+        font-size: 14px;
+    }
+}
+
+
+// ============================================================================
+// 十一、手机端触摸目标最小尺寸 —— WCAG 2.5.5（AAA）与移动可用性
+// ----------------------------------------------------------------------------
+// 目标：在 <768px 屏幕上，所有交互元素高度不小于 44px（宽度视内容而定，但
+//       圆点/图标按钮应达到 44x44）。桌面端不动，避免视觉过大。
+//
+// 覆盖 Element Plus 组件用了 :not() 排除 small/mini 尺寸 —— 那些是
+// 表格里刻意压缩的场景，且表格在手机上通常水平滚动而不是让用户在小屏上
+// 直接点小按钮。
+//
+// 用了全局选择器而不是 :deep()：本文件不是 scoped，直接匹配全站组件即可。
+// ============================================================================
+@include mobile
+{
+    // Element Plus 按钮：default (32px) 和 large (40px) 都拉到 44px
+    // 排除 mini —— 极少用；small 也要拉高（MyListings 卡片操作用了 size="small"，
+    // 用户主流程页面在手机上按钮不该压缩到 24px）
+    .el-button:not(.el-button--mini)
+    {
+        min-height: 44px;
+    }
+
+    // 输入框、下拉选择、日期选择等：Element Plus 内部真正的可点击容器叫 el-input__wrapper
+    .el-input__wrapper,
+    .el-textarea__inner
+    {
+        min-height: 44px;
+    }
+
+    // 数字输入框的 +/- 按钮
+    .el-input-number
+    {
+        .el-input-number__decrease,
+        .el-input-number__increase
+        {
+            min-width: 32px;
+            min-height: 40px;
+        }
+    }
+
+    // 单选按钮组：筛选栏里用得多，让每个按钮至少 40px 高（成组按钮可略小于 44）
+    .el-radio-button__inner
+    {
+        min-height: 40px;
+        display: inline-flex;
+        align-items: center;
+        padding: 0 14px;
+    }
+
+    // 分页器：上一页/下一页箭头、页码方块
+    .el-pagination
+    {
+        button,
+        .el-pager li
+        {
+            min-width: 40px;
+            min-height: 40px;
+        }
+    }
+
+    // 下拉菜单里的每一项（如 AppHeader 的"发布"下拉、用户下拉）
+    .el-dropdown-menu__item
+    {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+    }
+
+    // Tag 里的关闭按钮（图片上传器里预览图的 × 按钮走这套）
+    .el-tag .el-tag__close
+    {
+        min-width: 20px;
+        min-height: 20px;
+    }
+}
+
+
+// ============================================================================
+// 十二、无障碍工具类与全局 focus 样式
+// ----------------------------------------------------------------------------
+// .sr-only：视觉上隐藏但屏幕阅读器仍能读到。用于图标按钮等没有可见文字的地方。
+//           例如 <button><Icon /><span class="sr-only">删除</span></button>
+//           与其等价的还有 aria-label —— 两者选一即可，本项目优先用 aria-label。
+//
+// :focus-visible：只在键盘 Tab 时显示焦点圈，鼠标点击时不显示（避免视觉噪音）。
+//                 我们给它显式定义蓝色轮廓，确保盲键盘用户能看到当前焦点位置。
+// ============================================================================
+.sr-only
+{
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* 全局 focus 环：仅键盘 Tab 时可见（:focus-visible 是浏览器判定"可能是键盘导航"的伪类）
+   - outline 而不是 border：不占用布局
+   - 2px + 2px offset 让轮廓在深色主题下也清晰
+   - 应用到所有可交互元素（Element Plus 的按钮/输入框有自己的样式，此规则作兜底） */
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:focus-visible
+{
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
+
+

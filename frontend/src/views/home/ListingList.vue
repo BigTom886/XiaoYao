@@ -157,8 +157,8 @@ onUnmounted(() =>
 
 <template>
   <div class="page">
-    <!-- 主体 -->
-    <main class="main">
+    <!-- 主体：container 是全局工具类（在 responsive.scss 中定义），提供 1200px 最大宽 + 自动居中 + 响应式内边距 -->
+    <main class="main container">
       <!-- 搜索栏 -->
       <div class="search-bar">
         <!-- el-input：Element Plus 输入框；v-model 双向绑定；@keyup.enter 回车触发 -->
@@ -208,8 +208,12 @@ onUnmounted(() =>
         <!-- 空状态 -->
         <el-empty v-if="!loading && listings.length === 0" description="暂无相关信息" />
 
-        <!-- 卡片网格：用抽出的 ListingCard 子组件渲染每一张 -->
-        <div v-else class="grid">
+        <!-- 卡片网格：使用全局响应式工具类（在 responsive.scss 中定义）
+             - grid：display: grid + 默认 gap
+             - grid-cols-1     手机（默认，<768px）1 列
+             - grid-cols-md-2  平板起（>=768px）2 列
+             - grid-cols-lg-4  PC 起（>=1024px）4 列 -->
+        <div v-else class="grid grid-cols-1 grid-cols-md-2 grid-cols-lg-4">
           <ListingCard
             v-for="item in listings"
             :key="item.id"
@@ -235,116 +239,90 @@ onUnmounted(() =>
   </div>
 </template>
 
-<style scoped>
-/* scoped：让样式只作用于当前组件，不会污染其他页面 */
+<style scoped lang="scss">
+// @use：SCSS 现代模块导入语法（比旧的 @import 更清晰），把 responsive.scss 里的 mixin 引入本作用域
+// as *：把命名空间摊平，直接写 @include mobile { }，不用写 responsive.mobile
+@use "@/assets/styles/responsive" as *;
+
+/* scoped：让样式只作用于当前组件，不会污染其他页面
+   （全局工具类如 .grid / .container 定义在 responsive.scss 无 scoped，仍可被本模板引用） */
 .page
 {
-  min-height: 100vh;
-  background: #f5f5f5;
+    min-height: 100vh;
+    background: var(--bg-page);
 }
 
 /* —— 主体 —— */
+/* .main 自身已通过 .container 拿到 max-width / margin / padding，这里只补顶部间距 */
 .main
 {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 20px;
+    padding-top: 20px;
+    padding-bottom: 20px;
 }
 
 .search-bar
 {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 20px;
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+
+    // 手机：搜索框和按钮上下堆叠（否则一行放不下）
+    @include mobile
+    {
+        flex-direction: column;
+    }
 }
 .search-bar :deep(.el-input)
 {
-  flex: 1;
+    flex: 1;
 }
 
 .filter-row
 {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-  flex-wrap: wrap;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
 }
 .filter-label
 {
-  color: #666;
-  flex-shrink: 0;
+    color: var(--text-regular);
+    flex-shrink: 0;
 }
 /* Element Plus 的 radio-group 是行内元素，超过一行时用换行方式呈现 */
 .filter-row :deep(.el-radio-group)
 {
-  flex-wrap: wrap;
-  gap: 4px 0;
+    flex-wrap: wrap;
+    gap: 4px 0;
 }
 
-/* —— 卡片网格：4 列（PC 默认） —— */
-.grid
+/* 手机端筛选栏：改成横向滚动而不是挤成多行（选项多时体验更好） */
+@include mobile
 {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
+    .filter-row :deep(.el-radio-group)
+    {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        /* 隐藏滚动条视觉噪音（仍可滚动） */
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar
+        {
+            display: none;
+        }
+    }
 }
 
 .pagination
 {
-  display: flex;
-  justify-content: center;
-  margin-top: 24px;
-}
+    display: flex;
+    justify-content: center;
+    margin-top: 24px;
 
-/* —— 响应式：窄 PC / 大平板 3 列（1024 ~ 1279px）—— */
-@media (max-width: 1279px)
-{
-  .grid
-  {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-/* —— 响应式：平板 2 列（<1024px）—— */
-@media (max-width: 1023px)
-{
-  .grid
-  {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-/* —— 响应式：手机 1 列（<768px）—— */
-@media (max-width: 767px)
-{
-  .grid
-  {
-    grid-template-columns: 1fr;
-  }
-  .search-bar
-  {
-    flex-direction: column;
-  }
-  .main
-  {
-    padding: 12px;
-  }
-  /* 筛选行的按钮容易多，在手机横向滚动而不是挤成好几行 */
-  .filter-row :deep(.el-radio-group)
-  {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    /* 隐藏滚动条视觉噪音（仍可滚动） */
-    scrollbar-width: none;
-  }
-  .filter-row :deep(.el-radio-group::-webkit-scrollbar)
-  {
-    display: none;
-  }
-  .pagination
-  {
-    margin-top: 16px;
-  }
+    @include mobile
+    {
+        margin-top: 16px;
+    }
 }
 </style>

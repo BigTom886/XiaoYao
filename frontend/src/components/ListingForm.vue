@@ -296,56 +296,98 @@ onMounted(async () =>
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
+// @use：SCSS 模块导入，把 responsive.scss 里的 mixin 引入本作用域
+@use "@/assets/styles/responsive" as *;
+
 .publish-page
 {
-  min-height: calc(100vh - 60px);
-  background: #f5f5f5;
-  padding: 24px 16px;
+    min-height: calc(100vh - 60px);
+    background: var(--bg-page);
+    padding: 24px 16px;
+
+    @include mobile
+    {
+        /* 手机：贴边显示（左右无 padding），减少视觉截断 */
+        padding: 12px 0;
+    }
 }
 
 .publish-container
 {
-  max-width: 800px;
-  margin: 0 auto;
-  background: #fff;
-  border-radius: 8px;
-  padding: 32px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    /* PC：最大 800px 居中，让长表单不会横向拉太开；手机：占满 */
+    max-width: 800px;
+    margin: 0 auto;
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    padding: 32px;
+    box-shadow: var(--shadow-sm);
+
+    @include mobile
+    {
+        padding: 16px;
+        /* 贴边显示时把圆角去掉，视觉上更"整块屏幕都是表单" */
+        border-radius: 0;
+    }
 }
 
 .page-title
 {
-  margin: 0 0 24px 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
+    margin: 0 0 24px 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-primary);
+
+    @include mobile
+    {
+        font-size: 18px;
+        margin-bottom: 16px;
+    }
 }
 
 .hint
 {
-  margin-left: 8px;
-  color: #909399;
-  font-size: 13px;
+    margin-left: 8px;
+    color: var(--text-secondary);
+    font-size: 13px;
 }
 
-@media (max-width: 767px)
+/* ═══════════ 手机端表单适配 ═══════════
+   问题：模板里 el-select / el-input-number 用了 style="width: 240px"
+         在 <400px 的手机屏上会被内边距挤到溢出或右对齐糟糕
+   方案：mobile 下强制 100% 宽度（!important 覆盖内联 style），
+         并把 label 从"右对齐" 变成 "顶部左对齐" 更省横向空间 */
+@include mobile
 {
-  .publish-page
-  {
-    padding: 12px 0;
-  }
+    /* :deep 穿透 scoped，触达 el-form 内部的元素 */
+    :deep(.el-form-item__label)
+    {
+        text-align: left;
+        padding-bottom: 4px;
+        /* label-width 是父级 el-form 定的 90px；手机上让 label 全宽自己一行 */
+        width: 100% !important;
+    }
 
-  .publish-container
-  {
-    padding: 16px;
-    border-radius: 0;
-  }
+    :deep(.el-form-item__content)
+    {
+        /* 内容区从 label 下方开始，去掉左侧 margin */
+        margin-left: 0 !important;
+    }
 
-  :deep(.el-form-item__label)
-  {
-    text-align: left;
-    padding-bottom: 4px;
-  }
+    /* 强制所有输入类控件占满整行 */
+    :deep(.el-select),
+    :deep(.el-input-number),
+    :deep(.el-input)
+    {
+        width: 100% !important;
+    }
+
+    /* .hint 手机上换行显示，别挤到输入框旁边 */
+    .hint
+    {
+        display: block;
+        margin-left: 0;
+        margin-top: 4px;
+    }
 }
 </style>

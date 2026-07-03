@@ -39,8 +39,20 @@ function formatTime(t: string): string
 </script>
 
 <template>
-  <!-- 整张卡片可点击，向父组件抛出 click 事件 -->
-  <div class="card" @click="emit('click', listing.id)">
+  <!-- 整张卡片可点击，向父组件抛出 click 事件
+       无障碍：
+       - role="button" + tabindex="0"：div 默认不可交互，加这两个让屏幕阅读器识别为按钮、键盘 Tab 能到达
+       - @keydown.enter / @keydown.space.prevent：模拟原生按钮的键盘触发（空格键要 prevent 否则会滚动页面）
+       - aria-label：读屏软件会读这个而不是 div 里的文字堆，用一句话概括卡片内容 -->
+  <div
+    class="card"
+    role="button"
+    tabindex="0"
+    :aria-label="`${listing.type === 1 ? '售卖' : '求购'}：${listing.title}${listing.price !== null ? '，价格 ' + listing.price + ' 元' : '，面议'}`"
+    @click="emit('click', listing.id)"
+    @keydown.enter="emit('click', listing.id)"
+    @keydown.space.prevent="emit('click', listing.id)"
+  >
     <!-- 类型 + 分类标签 -->
     <div class="card-tags">
       <el-tag :type="listing.type === 1 ? 'primary' : 'warning'" size="small">

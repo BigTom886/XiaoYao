@@ -61,9 +61,28 @@ const router = createRouter({
     },
     {
       path: '/admin',
-      name: 'Admin',
-      component: () => import('@/views/admin/AdminDashboard.vue'),
-      meta: { requiresAuth: true, requiresAdmin: true }
+      // 嵌套路由：/admin 挂 AdminLayout（提供侧栏），子路由渲染进 AdminLayout 里的 <router-view>
+      component: () => import('@/views/admin/AdminLayout.vue'),
+      // meta 会被子路由继承，所以子路由不需要重复写 requiresAdmin
+      meta: { requiresAuth: true, requiresAdmin: true },
+      children: [
+        {
+          // path: '' 表示与父路径完全一致时匹配（即访问 /admin 时）
+          path: '',
+          name: 'AdminDashboard',
+          component: () => import('@/views/admin/Dashboard.vue')
+        },
+        {
+          path: 'listings',
+          name: 'AdminListings',
+          component: () => import('@/views/admin/ListingManage.vue')
+        },
+        {
+          path: 'categories',
+          name: 'AdminCategories',
+          component: () => import('@/views/admin/CategoryManage.vue')
+        }
+      ]
     }
   ]
 })

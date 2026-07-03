@@ -171,3 +171,41 @@ export function uploadImages(
     fd
   )
 }
+
+/**
+ * 分页查询"我发布的信息"
+ * 需登录；未登录时后端返回 401
+ *
+ * 与 fetchListings 的区别：
+ *   - 不接受 type/categoryId/keyword 筛选（自己的信息量小，不需要）
+ *   - 包含 status=1（正常）和 status=2（已隐藏），排除 status=0（已删除）
+ *
+ * @param page 页码（从 1 开始）
+ * @param size 每页条数
+ */
+export function fetchMyListings(
+  page: number = 1,
+  size: number = 10
+): Promise<ApiResult<PageResult<Listing>>>
+{
+  return request.get<ApiResult<PageResult<Listing>>, ApiResult<PageResult<Listing>>>(
+    '/listings/my',
+    { params: { page, size } }
+  )
+}
+
+/**
+ * 删除自己发布的信息（软删除，行仍在库里）
+ * 需登录 & 必须是该 Listing 的作者本人
+ *
+ * 后端可能返回的错误：
+ *   - 401：未登录
+ *   - 403：不是作者，SecurityException
+ *   - 400：信息不存在
+ *
+ * 返回值 data 是 null；调用方只关心是否 resolve（成功）或 reject（失败）
+ */
+export function deleteListing(id: number): Promise<ApiResult<null>>
+{
+  return request.delete<ApiResult<null>, ApiResult<null>>(`/listings/${id}`)
+}

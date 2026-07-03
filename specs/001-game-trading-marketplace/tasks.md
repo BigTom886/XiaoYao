@@ -160,8 +160,8 @@
 
 - [x] T048 [US5] 扩展 `ListingService.java` — `getMyListings(userId, page, size)`、`deleteMyListing(id, userId)` 含所有权验证
 - [x] T049 [US5] 在 `ListingController.java` 中添加 `GET /api/listings/my` 和 `DELETE /api/listings/{id}`
-- [ ] T050 [P] [US5] 创建 `frontend/src/views/user/MyListings.vue` — 用户信息的表格/网格展示，含删除按钮和确认对话框
-- [ ] T051 [US5] 在 `frontend/src/router/index.ts` 和导航栏中添加"我的发布"路由和链接
+- [x] T050 [P] [US5] 创建 `frontend/src/views/user/MyListings.vue` — 用户信息的表格/网格展示，含删除按钮和确认对话框
+- [x] T051 [US5] 在 `frontend/src/router/index.ts` 和导航栏中添加"我的发布"路由和链接
 
 **检查点**: 用户故事 1-5 可运行。用户对自己的内容拥有完整的增删查权限。
 
@@ -175,17 +175,17 @@
 
 ### 用户故事 6 实现
 
-- [ ] T052 [P] [US6] 扩展 `ListingService.java` — 管理员方法：`getAllListings`（任意状态）、`hideListing(id)`、`physicalDelete(id)`
-- [ ] T053 [P] [US6] 扩展 `CategoryService.java` — `addCategory`、`updateCategory`、`deleteCategory`
-- [ ] T054 [P] [US6] 创建 `backend/src/main/java/com/xiaoyao/service/StatisticsService.java` — 聚合查询：总信息数、用户数、按分类统计、近7天发布数
-- [ ] T055 [US6] 创建 `backend/src/main/java/com/xiaoyao/controller/AdminController.java` — `GET /api/admin/listings`、`PUT /api/admin/listings/{id}/hide`、`DELETE /api/admin/listings/{id}`、`GET /api/admin/statistics`、分类增删改接口
-- [ ] T056 [US6] 更新 `SecurityConfig.java` — `/api/admin/**` 端点要求 `ROLE_ADMIN` 角色
-- [ ] T057 [P] [US6] 创建 `frontend/src/api/admin.ts` — 管理员 API 函数
-- [ ] T058 [P] [US6] 创建 `frontend/src/views/admin/AdminLayout.vue` — 管理后台布局，含侧边栏导航
-- [ ] T059 [P] [US6] 创建 `frontend/src/views/admin/Dashboard.vue` — 统计卡片和图表
-- [ ] T060 [P] [US6] 创建 `frontend/src/views/admin/ListingManage.vue` — 所有信息表格，含隐藏/删除操作
-- [ ] T061 [P] [US6] 创建 `frontend/src/views/admin/CategoryManage.vue` — 分类增删改表格
-- [ ] T062 [US6] 更新 `frontend/src/router/index.ts` — 添加 `/admin/*` 路由，带管理员角色守卫
+- [x] T052 [P] [US6] 扩展 `ListingService.java` — 管理员方法：`getAllListings`（任意状态）、`hideListing(id)`、`physicalDelete(id)`
+- [x] T053 [P] [US6] 扩展 `CategoryService.java` — `addCategory`、`updateCategory`、`deleteCategory`
+- [x] T054 [P] [US6] 创建 `backend/src/main/java/com/xiaoyao/service/StatisticsService.java` — 聚合查询：总信息数、用户数、按分类统计、近7天发布数
+- [x] T055 [US6] 创建 `backend/src/main/java/com/xiaoyao/controller/AdminController.java` — `GET /api/admin/listings`、`PUT /api/admin/listings/{id}/hide`、`DELETE /api/admin/listings/{id}`、`GET /api/admin/statistics`、分类增删改接口
+- [x] T056 [US6] 更新 `SecurityConfig.java` — `/api/admin/**` 端点要求 `ROLE_ADMIN` 角色
+- [x] T057 [P] [US6] 创建 `frontend/src/api/admin.ts` — 管理员 API 函数
+- [x] T058 [P] [US6] 创建 `frontend/src/views/admin/AdminLayout.vue` — 管理后台布局，含侧边栏导航
+- [x] T059 [P] [US6] 创建 `frontend/src/views/admin/Dashboard.vue` — 统计卡片和图表
+- [x] T060 [P] [US6] 创建 `frontend/src/views/admin/ListingManage.vue` — 所有信息表格，含隐藏/删除操作
+- [x] T061 [P] [US6] 创建 `frontend/src/views/admin/CategoryManage.vue` — 分类增删改表格
+- [x] T062 [US6] 更新 `frontend/src/router/index.ts` — 添加 `/admin/*` 路由，带管理员角色守卫
 
 **检查点**: 管理后台可运行。内容治理能力已启用。
 
@@ -199,12 +199,12 @@
 
 ### 用户故事 7 实现
 
-- [ ] T063 [P] [US7] 创建 `frontend/src/assets/styles/responsive.scss` — 媒体查询断点和响应式工具类
-- [ ] T064 [US7] 更新 `frontend/src/views/home/ListingList.vue` — 应用响应式网格类
-- [ ] T065 [US7] 更新 `frontend/src/components/AppHeader.vue` — 手机端汉堡菜单，PC 端水平导航
-- [ ] T066 [US7] 更新所有表单页面（Login.vue、Register.vue、CreateListing.vue、CreateWanted.vue）— 手机端全宽输入，PC 端限制宽度
-- [ ] T067 [US7] 测试并修复手机端触摸目标尺寸（最小 44x44px）
-- [ ] T067a [P] [US7] 添加无障碍支持：为所有交互元素添加 `aria-label`、表单关联 `label`、确保颜色对比度 >= 4.5:1、支持键盘导航（Tab 顺序合理）
+- [x] T063 [P] [US7] 创建 `frontend/src/assets/styles/responsive.scss` — 媒体查询断点和响应式工具类
+- [x] T064 [US7] 更新 `frontend/src/views/home/ListingList.vue` — 应用响应式网格类
+- [x] T065 [US7] 更新 `frontend/src/components/AppHeader.vue` — 手机端汉堡菜单，PC 端水平导航
+- [x] T066 [US7] 更新所有表单页面（Login.vue、Register.vue、CreateListing.vue、CreateWanted.vue）— 手机端全宽输入，PC 端限制宽度
+- [x] T067 [US7] 测试并修复手机端触摸目标尺寸（最小 44x44px）
+- [x] T067a [P] [US7] 添加无障碍支持：为所有交互元素添加 `aria-label`、表单关联 `label`、确保颜色对比度 >= 4.5:1、支持键盘导航（Tab 顺序合理）
 
 **检查点**: 平台在所有目标设备尺寸上可用且视觉正确。
 

@@ -198,76 +198,78 @@ async function handleSubmit()
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
+// @use：SCSS 模块导入，把 responsive.scss 里的 mixin 引入本作用域
+@use "@/assets/styles/responsive" as *;
+
 .page
 {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: linear-gradient(135deg, #e0f2fe 0%, #f5f5f5 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #e0f2fe 0%, var(--bg-page) 100%);
 }
 
 .card
 {
-  width: 100%;
-  max-width: 440px;
-  background: #fff;
-  border-radius: 12px;
-  padding: 32px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    width: 100%;
+    /* PC：卡片最大 440px（比登录页宽，字段多）；手机：宽度自适应 padding 内区域 */
+    max-width: 440px;
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    box-shadow: var(--shadow-md);
+
+    @include mobile
+    {
+        padding: 20px;
+        border-radius: var(--radius-md);
+    }
 }
 
 .title
 {
-  text-align: center;
-  color: #303133;
-  margin-bottom: 24px;
-  font-size: 22px;
+    text-align: center;
+    color: var(--text-primary);
+    margin-bottom: 24px;
+    font-size: 22px;
+
+    @include mobile
+    {
+        font-size: 18px;
+    }
 }
 
 .submit-btn
 {
-  width: 100%;
-  margin-top: 8px;
+    width: 100%;
+    margin-top: 8px;
 }
 
 .footer
 {
-  text-align: center;
-  margin-top: 16px;
-  font-size: 13px;
-  color: #909399;
+    text-align: center;
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--text-secondary);
 }
 
 .link
 {
-  color: #409eff;
-  text-decoration: none;
-}
-.link:hover
-{
-  text-decoration: underline;
+    color: var(--color-primary);
+    text-decoration: none;
+
+    &:hover
+    {
+        text-decoration: underline;
+    }
 }
 
 .sep
 {
-  margin: 0 6px;
-  color: #dcdfe6;
-}
-
-/* —— 手机端适配 —— */
-@media (max-width: 767px)
-{
-  .card
-  {
-    padding: 20px;
-    border-radius: 8px;
-  }
-  .title
-  {
-    font-size: 18px;
-  }
+    margin: 0 6px;
+    color: var(--border-base);
 }
 </style>

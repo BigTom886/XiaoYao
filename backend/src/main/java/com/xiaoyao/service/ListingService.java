@@ -313,4 +313,111 @@ public class ListingService
         listing.setStatus(0);
         listingMapper.updateById(listing);
     }
+
+    // ================== 管理员方法 ==================
+    // 以下方法仅供管理后台使用，不做所有权校验。
+    // 调用者是否为管理员由 SecurityConfig 的 URL 规则 + AdminController 兜底保证：
+    //   .requestMatchers("/api/admin/**").hasRole("ADMIN")
+    // Service 层保持"接到就干"的语义，避免与安全层重复防守导致规则漂移。
+
+    /**
+     * 管理员：分页查询所有信息（任意状态）
+     *
+     * 与公开的 pageListings 关键差异：
+     *   - 不强制 status=1；status 由参数决定（null=不过滤，能看到已删除/已隐藏的）
+     *   - 支持按 userId 反查某个用户发布的所有内容，方便管理员追溯问题账号
+     *
+     * @param type       类型筛选（1-售卖, 2-求购），null 不筛
+     * @param categoryId 分类筛选，null 不筛
+     * @param status     状态筛选（0-已删除, 1-正常, 2-已隐藏），null 不筛
+     * @param userId     发布者筛选，null 不筛
+     * @param keyword    标题/描述模糊搜索，null 或空串不筛
+     */
+    public Page<Listing> getAllListings(Integer type, Long categoryId, Integer status,
+                                        Long userId, String keyword, int page, int size)
+    {
+        Page<Listing> pageParam = new Page<>(page, size);
+
+        QueryWrapper<Listing> wrapper = new QueryWrapper<>();
+        if (type != null)
+        {
+            wrapper.eq("type", type);
+        }
+        if (categoryId != null)
+        {
+            wrapper.eq("category_id", categoryId);
+        }
+        if (status != null)
+        {
+            wrapper.eq("status", status);
+        }
+        if (userId != null)
+        {
+            wrapper.eq("user_id", userId);
+        }
+        if (StringUtils.hasText(keyword))
+        {
+            wrapper.and(w -> w.like("title", keyword).or().like("description", keyword));
+        }
+        wrapper.orderByDesc("create_time");
+
+        return listingMapper.selectPage(pageParam, wrapper);
+    }
+
+    /**
+     * 管理员：隐藏信息（status = 2）
+     *
+     * 与 deleteMyListing 的软删除（status=0）的语义差异：
+     *   - 隐藏：内容有争议但不确定要不要删，先从公开列表撤下，作者本人在"我的信息"里仍能看到并可申诉
+     *   - 删除：违规坐实，从"我的信息"里也撤下（发布者可能只以为管理员拒绝加精，实际是已删除）
+     *
+     * 幂等：已经是 2 的重复调用不视为错误
+     *
+     * @throws IllegalArgumentException 信息不存在时抛出
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void hideListing(Long id)
+    {
+        Listing listing = listingMapper.selectById(id);
+        if (listing == null)
+        {
+            throw new IllegalArgumentException("信息不存在");
+        }
+        // 幂等：已隐藏直接返回
+        if (listing.getStatus() != null && listing.getStatus() == 2)
+        {
+            return;
+        }
+        listing.setStatus(2);
+        listingMapper.updateById(listing);
+    }
+
+    /**
+     * 管理员：物理删除信息（从数据库彻底清除，不可恢复）
+     *
+     * 与 deleteMyListing 的软删除区别：
+     *   - 软删除：把 status 改为 0，行仍在，可审计、可恢复
+     *   - 物理删除：DELETE FROM listing WHERE id = ?，行消失
+     *
+     * 使用场景：
+     *   - 明显的 SPAM、色情、诈骗等内容，无审计价值
+     *   - 用户申请注销账号并要求清空数据
+     *
+     * ⚠️ 谨慎使用：一旦执行无法回滚（事务提交后）。前端应二次确认。
+     *
+     * @throws IllegalArgumentException 信息不存在时抛出
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void physicalDelete(Long id)
+    {
+        // deleteById 前先查一次：区分"不存在"和"删除失败"两种情况
+        // 直接调用 deleteById 也能删，但返回受影响行数为 0，
+        // 上层只知道"没删成"，不知道是原本就没有还是并发情况下被别人先删了
+        Listing listing = listingMapper.selectById(id);
+        if (listing == null)
+        {
+            throw new IllegalArgumentException("信息不存在");
+        }
+        listingMapper.deleteById(id);
+    }
 }
