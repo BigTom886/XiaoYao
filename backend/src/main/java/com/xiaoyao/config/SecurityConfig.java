@@ -58,8 +58,16 @@ public class SecurityConfig
                 // 关闭 HTTP Basic 弹窗认证
                 .httpBasic(AbstractHttpConfigurer::disable)
                 // 配置登出
+                // 关键点：登出必须返回和其他接口一致的 Result JSON 结构 { code, message, data }
+                //        否则前端 axios 响应拦截器读到空 body，会把 data.code 当作 undefined，
+                //        误判为"业务失败"并弹出"请求失败"提示（虽然登出实际已成功）
                 .logout(logout -> logout.logoutUrl("/api/auth/logout")
-                        .logoutSuccessHandler((request, response, authentication) -> response.setStatus(200))
+                        .logoutSuccessHandler((request, response, authentication) ->
+                        {
+                            response.setStatus(HttpServletResponse.SC_OK);
+                            response.setContentType("application/json;charset=UTF-8");
+                            response.getWriter().write("{\"code\":200,\"message\":\"登出成功\",\"data\":null}");
+                        })
                         .invalidateHttpSession(true).deleteCookies("JSESSIONID"))
                 // 配置匿名请求/权限不足的处理器：默认会返回 403 HTML 页面
                 // 前后端分离项目里我们希望返回 JSON 格式的 401/403，让前端能统一处理

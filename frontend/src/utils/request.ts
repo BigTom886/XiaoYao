@@ -56,6 +56,16 @@ request.interceptors.response.use(
   {
     // response.data 就是后端返回的 Result 对象 { code, message, data }
     const data = response.data
+
+    // 防御性兜底：空 body 的 2xx 视为成功
+    //   - 有些 endpoint（如 Spring Security 的默认 logoutSuccessHandler）
+    //     可能只 setStatus 不写 body，导致 data 是 '' 或 null
+    //   - 语义上 HTTP 2xx 已表明请求成功，前端没必要因为空 body 报错
+    if (data === '' || data === null || data === undefined)
+    {
+      return { code: 200, message: '', data: null } as unknown as typeof response
+    }
+
     // 业务失败：code 不是 200
     if (data.code !== 200)
     {

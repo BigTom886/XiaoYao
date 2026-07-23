@@ -16,37 +16,33 @@ import java.time.LocalDateTime;
  *
  * 提供注册、登录验证、按用户名查询三个核心能力。
  *
- * 密码存储：全部使用 BCrypt 单向哈希（数据库里绝不会有明文密码）
- *   - BCrypt 每次加密同一个密码结果都不同（内部含随机盐），但验证时用 encoder.matches 能正确判断
- *   - 已在 SecurityConfig 里注册为 Bean，这里直接注入使用
+ * 密码存储：全部使用 BCrypt 单向哈希（数据库里绝不会有明文密码） - BCrypt 每次加密同一个密码结果都不同（内部含随机盐），但验证时用
+ * encoder.matches 能正确判断 - 已在 SecurityConfig 里注册为 Bean，这里直接注入使用
  */
-@Service
-@RequiredArgsConstructor
+@Service // Spring 服务层组件注解
+@RequiredArgsConstructor // 由 Lombok 提供，在编译时自动为所有 final 字段生成一个构造器。
 public class UserService
 {
 
     private final UserMapper userMapper;
 
     /**
-     * PasswordEncoder：Spring Security 的密码编码器接口
-     * 实际注入的是 SecurityConfig 里的 BCryptPasswordEncoder 实例
+     * PasswordEncoder：Spring Security 的密码编码器接口 实际注入的是 SecurityConfig 里的
+     * BCryptPasswordEncoder 实例
      */
     private final PasswordEncoder passwordEncoder;
 
     /**
      * 注册新用户
      *
-     * 步骤：
-     *   1. 校验用户名是否已存在
-     *   2. 密码 BCrypt 加密
-     *   3. 填充默认字段并入库
+     * 步骤： 1. 校验用户名是否已存在 2. 密码 BCrypt 加密 3. 填充默认字段并入库
      *
      * @throws IllegalArgumentException 用户名已存在（GlobalExceptionHandler 会转成 400）
      */
     // @Transactional：Spring 事务注解
-    //   - 方法执行过程中如果抛出 RuntimeException，Spring 会自动回滚事务
-    //   - 虽然本方法只有一次 insert，加上它可以在未来扩展（比如同时写日志表）时天然获得事务保护
-    //   - rollbackFor 显式指定要回滚的异常类型（默认只对 RuntimeException 生效，这里放宽到所有异常）
+    // - 方法执行过程中如果抛出 RuntimeException，Spring 会自动回滚事务
+    // - 虽然本方法只有一次 insert，加上它可以在未来扩展（比如同时写日志表）时天然获得事务保护
+    // - rollbackFor 显式指定要回滚的异常类型（默认只对 RuntimeException 生效，这里放宽到所有异常）
     @Transactional(rollbackFor = Exception.class)
     public User register(RegisterRequest req)
     {
@@ -62,9 +58,8 @@ public class UserService
         // 关键：写入前对密码做 BCrypt 加密
         user.setPassword(passwordEncoder.encode(req.getPassword()));
         // 昵称缺省时用用户名兜底（避免前台展示空白）
-        user.setNickname(req.getNickname() == null || req.getNickname().isBlank()
-                ? req.getUsername()
-                : req.getNickname());
+        user.setNickname(
+                req.getNickname() == null || req.getNickname().isBlank() ? req.getUsername() : req.getNickname());
         user.setContact(req.getContact());
         // 默认普通用户 & 启用状态
         user.setRole(0);
@@ -115,8 +110,7 @@ public class UserService
     }
 
     /**
-     * 按用户名查询用户（包含密码字段，供内部登录逻辑使用）
-     * Controller 层想拿"当前登录用户"信息时，也可以复用这个方法但记得抹掉密码
+     * 按用户名查询用户（包含密码字段，供内部登录逻辑使用） Controller 层想拿"当前登录用户"信息时，也可以复用这个方法但记得抹掉密码
      */
     public User findByUsername(String username)
     {

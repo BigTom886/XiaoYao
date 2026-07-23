@@ -59,6 +59,11 @@ export const useUserStore = defineStore('user', () =>
 
   /**
    * 登出：调用后端接口销毁 Session，同时清空前端状态
+   *
+   * 错误处理策略：**永远不向调用方抛错**
+   *   - 后端失败（网络断/500/session 已过期返回 401）也照样清空本地状态
+   *   - 从用户视角看，"点了登出 → 就是登出了"，让 caller 无需 try/catch
+   *   - 后端的 session 会随 Cookie 过期或下次登录被覆盖，即使这次没销毁也无害
    */
   async function logout()
   {
@@ -66,10 +71,12 @@ export const useUserStore = defineStore('user', () =>
     {
       await logoutApi()
     }
-    finally
+    catch (e)
     {
-      user.value = null
+      // 打印到 console 便于调试；不再向上抛
+      console.warn('登出 API 失败，仍继续清空本地状态：', e)
     }
+    user.value = null
   }
 
   // 返回的字段/方法才能被外部使用（相当于 export）

@@ -25,8 +25,10 @@ const router = useRouter()
 
 // —— 筛选条件（都是响应式的）——
 const keyword = ref('')                 // 搜索关键词
-const activeType = ref<number | null>(null)     // null=全部, 1=售卖, 2=求购
-const activeCategoryId = ref<number | null>(null) // null=全部分类
+// 用 0 作为"全部"的 sentinel（不用 null 是因为 Element Plus 2.5 的 el-radio-button
+// 遇到 :value="null" 会 fallback 到 label prop，进而触发 "label act as value" 的过期警告）
+const activeType = ref<number>(0)              // 0=全部, 1=售卖, 2=求购
+const activeCategoryId = ref<number>(0)        // 0=全部分类, 其他=分类 id（分类 id 从 1 开始，0 不会冲突）
 
 // —— 分页 ——
 const currentPage = ref(1)
@@ -84,8 +86,9 @@ async function loadListings()
   try
   {
     const res = await fetchListings({
-      type: activeType.value ?? undefined,
-      categoryId: activeCategoryId.value ?? undefined,
+      // 0 → undefined（axios 会自动跳过 undefined 参数，不拼进 URL）
+      type: activeType.value || undefined,
+      categoryId: activeCategoryId.value || undefined,
       keyword: keyword.value.trim() || undefined,
       page: currentPage.value,
       size: pageSize.value
@@ -181,7 +184,8 @@ onUnmounted(() =>
       <div class="filter-row">
         <span class="filter-label">类型：</span>
         <el-radio-group v-model="activeType" @change="handleSearch">
-          <el-radio-button :value="null">全部</el-radio-button>
+          <!-- 用 0 作为"全部" sentinel，避免 :value="null" 触发 Element Plus 过期警告 -->
+          <el-radio-button :value="0">全部</el-radio-button>
           <el-radio-button :value="1">售卖</el-radio-button>
           <el-radio-button :value="2">求购</el-radio-button>
         </el-radio-group>
@@ -191,7 +195,7 @@ onUnmounted(() =>
       <div class="filter-row">
         <span class="filter-label">分类：</span>
         <el-radio-group v-model="activeCategoryId" @change="handleSearch">
-          <el-radio-button :value="null">全部</el-radio-button>
+          <el-radio-button :value="0">全部</el-radio-button>
           <el-radio-button
             v-for="c in categories"
             :key="c.id"
