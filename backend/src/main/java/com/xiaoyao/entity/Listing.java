@@ -53,8 +53,26 @@ public class Listing
     @TableField("character_name")
     private String characterName;
 
-    // 状态：0-已删除, 1-正常, 2-已隐藏
+    // 状态：0-已删除, 1-正常, 2-已隐藏, 3-已售出
     private Integer status;
+
+    /**
+     * 售出时间；null 表示仍在售
+     *
+     * 状态变为 3（已售出）时由 ListingService.markSold 写入，
+     * 重新上架（状态回到 1）时清空。
+     */
+    @TableField("sold_time")
+    private LocalDateTime soldTime;
+
+    /**
+     * 浏览量：每次打开详情页 +1
+     *
+     * 计数由 ListingService.recordView 通过一条 UPDATE 原子自增完成，
+     * 绝不能在这里"读出来 +1 再写回去"（并发下会丢计数）。
+     */
+    @TableField("view_count")
+    private Integer viewCount;
 
     @TableField("create_time")
     private LocalDateTime createTime;

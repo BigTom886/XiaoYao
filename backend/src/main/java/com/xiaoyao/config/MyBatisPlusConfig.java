@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.reflection.MetaObject;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -23,11 +24,15 @@ public class MyBatisPlusConfig
      */
     // @Bean：Spring 注解，标识方法返回的对象交由 Spring 容器管理，其他地方可以注入使用
     @Bean
-    public MybatisPlusInterceptor mybatisPlusInterceptor()
+    public MybatisPlusInterceptor mybatisPlusInterceptor(
+            // @Value：分页方言可配置。生产用 MySQL；测试跑在 H2 上，需要换成 H2 能解析的
+            // LIMIT 语法，否则 selectPage 会直接报 SQL 语法错误
+            @Value("${mybatis-plus.db-type:MYSQL}") String dbType)
     {
         MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
         // 分页拦截器：让 selectPage() 方法自动生成 LIMIT 语句，并查询总数
-        interceptor.addInnerInterceptor(new PaginationInnerInterceptor(DbType.MYSQL));
+        interceptor.addInnerInterceptor(
+                new PaginationInnerInterceptor(DbType.valueOf(dbType.trim().toUpperCase())));
         return interceptor;
     }
 

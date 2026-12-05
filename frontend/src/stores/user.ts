@@ -9,6 +9,8 @@ import {
   logout as logoutApi,
   type User
 } from '@/api/auth'
+// 收藏状态仓库：登出时必须一起清空，否则下一个登录的人会看到上一个用户的收藏心形
+import { useFavoriteStore } from '@/stores/favorite'
 
 // 重新导出 User 类型，方便老代码用 `import { UserInfo } from '@/stores/user'`
 // 但推荐后续新代码直接 import { User } from '@/api/auth'
@@ -77,6 +79,9 @@ export const useUserStore = defineStore('user', () =>
       console.warn('登出 API 失败，仍继续清空本地状态：', e)
     }
     user.value = null
+    // 收藏覆盖层同样属于"这个用户的私有状态"，必须一起清掉。
+    // 留着的话，下一个登录的人会看到上一个用户收藏过的信息（数据泄漏）。
+    useFavoriteStore().clear()
   }
 
   // 返回的字段/方法才能被外部使用（相当于 export）

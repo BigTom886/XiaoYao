@@ -3,10 +3,11 @@
 // 非管理员调用会被后端拦下（403），拦截器会弹提示
 
 import request from '@/utils/request'
+import type { User } from '@/api/auth'
 import type {
   ApiResult,
   Category,
-  Listing,
+  ListingSummary,
   PageResult
 } from '@/api/listing'
 
@@ -80,9 +81,9 @@ export interface Statistics
  */
 export function fetchAllListings(
   params: AdminListingQuery = {}
-): Promise<ApiResult<PageResult<Listing>>>
+): Promise<ApiResult<PageResult<ListingSummary>>>
 {
-  return request.get<ApiResult<PageResult<Listing>>, ApiResult<PageResult<Listing>>>(
+  return request.get<ApiResult<PageResult<ListingSummary>>, ApiResult<PageResult<ListingSummary>>>(
     '/admin/listings',
     { params }
   )
@@ -177,4 +178,79 @@ export function deleteCategory(id: number): Promise<ApiResult<null>>
 export function fetchStatistics(): Promise<ApiResult<Statistics>>
 {
   return request.get<ApiResult<Statistics>, ApiResult<Statistics>>('/admin/statistics')
+}
+
+// ============ 用户管理 ============
+
+/**
+ * 后台用户列表项
+ *
+ * 直接复用登录态的 User 类型：字段与后端 AdminUserVO 完全一致，
+ * 且同样不含 password（密码在服务端就被排除在 VO 之外）。
+ */
+export type AdminUser = User
+
+/**
+ * 管理员查询用户的筛选参数
+ * 所有字段都可选，undefined 会被 axios 自动跳过
+ */
+export interface AdminUserQuery
+{
+  /** 同时匹配用户名和昵称 */
+  keyword?: string
+  /** 0-禁用，1-正常 */
+  status?: number
+  /** 0-普通用户，1-管理员 */
+  role?: number
+  page?: number
+  size?: number
+}
+
+/**
+ * 管理员：分页查询用户
+ * GET /api/admin/users
+ */
+export function fetchAdminUsers(
+  params: AdminUserQuery = {}
+): Promise<ApiResult<PageResult<AdminUser>>>
+{
+  return request.get<ApiResult<PageResult<AdminUser>>, ApiResult<PageResult<AdminUser>>>(
+    '/admin/users',
+    { params }
+  )
+}
+
+/**
+ * 管理员：启用 / 禁用用户
+ * PUT /api/admin/users/{id}/status
+ *
+ * status：0-禁用，1-正常（与 listing 的状态语义不同）
+ * 注意：禁用只阻止该用户后续登录，已登录的会话仍有效直到过期
+ */
+export function updateUserStatus(
+  id: number,
+  status: number
+): Promise<ApiResult<null>>
+{
+  return request.put<ApiResult<null>, ApiResult<null>>(
+    `/admin/users/${id}/status`,
+    { status }
+  )
+}
+
+/**
+ * 管理员：重置用户密码（无需原密码）
+ * PUT /api/admin/users/{id}/password
+ *
+ * 重置后不会强制目标用户下线，现有会话仍然有效
+ */
+export function resetUserPassword(
+  id: number,
+  newPassword: string
+): Promise<ApiResult<null>>
+{
+  return request.put<ApiResult<null>, ApiResult<null>>(
+    `/admin/users/${id}/password`,
+    { newPassword }
+  )
 }

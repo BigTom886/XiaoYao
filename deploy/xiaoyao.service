@@ -1,0 +1,50 @@
+# ============================================================================
+# 逍遥 - systemd 服务模板
+# ----------------------------------------------------------------------------
+# ⚠️ 仓库里的文件不会自动生效。部署时：
+#   sudo cp deploy/xiaoyao.service /etc/systemd/system/xiaoyao.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now xiaoyao
+# ============================================================================
+
+[Unit]
+Description=XiaoYao backend (Spring Boot)
+After=network-online.target mysql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+
+# 专用低权限账号：sudo useradd --system --no-create-home --shell /usr/sbin/nologin xiaoyao
+User=xiaoyao
+Group=xiaoyao
+WorkingDirectory=/opt/xiaoyao
+
+# 数据库密码等敏感配置放这里，文件权限 chmod 600，属主 root。
+# 仓库里只提供 deploy/env.example 作为参考。
+EnvironmentFile=/etc/xiaoyao/env
+
+# 2C2G 机器：堆上限 768m，留给 MySQL 和系统约 1G。
+# 4G 以上机器可调到 1536m–2048m。
+ExecStart=/usr/bin/java -Xms256m -Xmx768m -XX:+UseG1GC -jar /opt/xiaoyao/xiaoyao.jar
+
+Restart=on-failure
+RestartSec=5
+
+# JVM 收到 SIGTERM 正常退出时返回 143，不算失败
+SuccessExitStatus=143
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=xiaoyao
+
+# ---- 基础加固 ----
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/data/xiaoyao /var/log/xiaoyao
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

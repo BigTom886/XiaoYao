@@ -1,0 +1,86 @@
+# ============================================================================
+# 生产环境配置（profile: prod）
+# ----------------------------------------------------------------------------
+# 激活方式（二选一）：
+#   1. 环境变量：SPRING_PROFILES_ACTIVE=prod
+#   2. 启动参数：java -jar app.jar --spring.profiles.active=prod
+#
+# 敏感信息一律不写死在文件里，全部由环境变量注入。
+# 参考 deploy/env.example 和 deploy/xiaoyao.service。
+# ============================================================================
+
+spring:
+  datasource:
+    # 生产库只监听本机，所以默认连 127.0.0.1；数据库若在别的机器上再改
+    url: ${XIAOYAO_DB_URL:jdbc:mysql://127.0.0.1:3306/xiaoyao?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${XIAOYAO_DB_USERNAME:xiaoyao}
+    # 不设默认值：没配就直接启动失败，好过用一个空密码连上库
+    password: ${XIAOYAO_DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+
+server:
+  # 只监听回环地址：外部只能通过 Nginx 访问，8080 不对外暴露。
+  # 若 Nginx 与应用不在同一台机器，改成 0.0.0.0 并用防火墙限制来源。
+  address: ${XIAOYAO_BIND_ADDRESS:127.0.0.1}
+  port: ${XIAOYAO_SERVER_PORT:8080}
+
+  # 信任 Nginx 传来的 X-Forwarded-* 头，request.isSecure() / getScheme() 才会是 https，
+  # 否则 Session Cookie 的 Secure 标记和重定向地址都会算错
+  forward-headers-strategy: native
+
+  error:
+    # 生产绝不把异常信息/堆栈返回给客户端
+    include-message: never
+    include-stacktrace: never
+    include-exception: false
+
+  servlet:
+    session:
+      timeout: 7d
+      cookie:
+        http-only: true
+        same-site: lax
+        # ⚠️ 走 HTTPS 时设 XIAOYAO_COOKIE_SECURE=true；
+        #    纯 HTTP（比如直接用 IP 访问）必须保持 false，
+        #    否则浏览器不会回传 Cookie，表现为"登录成功但立刻又变未登录"
+        secure: ${XIAOYAO_COOKIE_SECURE:false}
+
+# 同源部署（Nginx 同时服务前端页面和 /api）不需要 CORS，留空即可。
+# 只有前端和 API 分属不同源时，才用逗号分隔填进来：
+#   app.cors.allowed-origins: https://a.example.com,https://b.example.com
+app:
+  cors:
+    allowed-origins: ${XIAOYAO_CORS_ALLOWED_ORIGINS:}
+
+# 上传路径：相对值相对于 UploadPaths.uploadsRoot()。
+# 上传根目录由 XIAOYAO_UPLOAD_DIR 指定（绝对路径），最终图片落在
+#   ${XIAOYAO_UPLOAD_DIR}/listings/yyyy-MM-dd/xxx.jpg
+upload:
+  path: ${XIAOYAO_UPLOAD_PATH:listings}
+
+mybatis-plus:
+  configuration:
+    # 生产不打 SQL 到 stdout
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+
+springdoc:
+  # 生产关闭接口文档
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+logging:
+  level:
+    root: info
+    com.xiaoyao: info
+  file:
+    name: ${XIAOYAO_LOG_DIR:/var/log/xiaoyao}/xiaoyao.log
+  logback:
+    rollingpolicy:
+      max-file-size: 50MB
+      max-history: 14

@@ -2,11 +2,27 @@
 // computed：由响应式数据派生的计算值
 // ref：把普通值包装成响应式引用
 import { ref, computed } from 'vue'
-import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { useRouter, useRoute } from 'vue-router'
+import { message } from 'ant-design-vue'
+import {
+  PlusOutlined,
+  DownOutlined,
+  UnorderedListOutlined,
+  SettingOutlined,
+  LogoutOutlined,
+  MenuOutlined,
+  ShoppingOutlined,
+  ShoppingCartOutlined,
+  UserOutlined,
+  LockOutlined,
+  HeartOutlined
+} from '@ant-design/icons-vue'
 import { useUserStore } from '@/stores/user'
+import { confirmDialog } from '@/utils/confirm'
+import ChangePasswordModal from '@/components/ChangePasswordModal.vue'
 
 const router = useRouter()
+const route = useRoute()
 const userStore = useUserStore()
 
 /**
@@ -14,6 +30,12 @@ const userStore = useUserStore()
  * 只在 <768px 视口下可见的汉堡按钮控制它
  */
 const drawerOpen = ref(false)
+
+/**
+ * 修改密码弹窗的开关
+ * PC 下拉菜单和手机抽屉都能打开它
+ */
+const passwordModalOpen = ref(false)
 
 /**
  * 展示用的显示名：优先昵称，其次用户名
@@ -43,20 +65,27 @@ function navigate(path: string)
 }
 
 /**
- * PC 用户菜单命令处理
+ * AntD 的下拉菜单通过 @click 抛出一个 info 对象（{ key, keyPath, item, domEvent }），
+ * 不像 Element 那样直接把 command 字符串传进来，所以要先解出 key
  */
-async function handleCommand(command: string)
+function handleCommand(info: { key: string | number })
 {
-  switch (command)
+  switch (String(info.key))
   {
     case 'my':
       router.push('/my')
       break
+    case 'favorites':
+      router.push('/favorites')
+      break
     case 'admin':
       router.push('/admin')
       break
+    case 'password':
+      passwordModalOpen.value = true
+      break
     case 'logout':
-      await handleLogout()
+      handleLogout()
       break
   }
 }
@@ -64,33 +93,42 @@ async function handleCommand(command: string)
 /**
  * "发布"下拉命令：区分售卖 / 求购
  */
-function handlePublishCommand(command: string)
+function handlePublishCommand(info: { key: string | number })
 {
-  if (command === 'sell') router.push('/publish')
-  else if (command === 'wanted') router.push('/publish/wanted')
+  const key = String(info.key)
+  if (key === 'sell') router.push('/publish')
+  else if (key === 'wanted') router.push('/publish/wanted')
+}
+
+/**
+ * 抽屉里的"修改密码"：先关抽屉再开弹窗
+ *
+ * 不关抽屉的话，弹窗会被压在抽屉后面（抽屉 z-index 更高），
+ * 用户会看到"点了没反应"
+ */
+function openPasswordFromDrawer()
+{
+  drawerOpen.value = false
+  passwordModalOpen.value = true
 }
 
 /**
  * 登出：先弹二次确认，避免误点
- * ElMessageBox.confirm 返回 Promise，取消时 reject（用 catch 吞掉）
+ *
+ * confirmDialog 是我们对 AntD Modal.confirm 的封装 ——
+ * 原生 API 只有回调、没有 Promise，直接 await 会立刻返回真值，
+ * 导致"点取消也照样登出"。详见 utils/confirm.ts
  */
 async function handleLogout()
 {
-  try
-  {
-    await ElMessageBox.confirm('确定要登出吗？', '提示', {
-      confirmButtonText: '确定登出',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-  }
-  catch
-  {
-    return
-  }
+  const confirmed = await confirmDialog('确定要登出吗？', {
+    title: '提示',
+    okText: '确定登出'
+  })
+  if (!confirmed) return
 
   await userStore.logout()
-  ElMessage.success('已退出登录')
+  message.success('已退出登录')
   drawerOpen.value = false
   router.push('/')
 }
@@ -104,7 +142,7 @@ async function handleLogout()
            - role="link" 告诉屏幕阅读器这是链接
            - tabindex="0" 让键盘 Tab 能到达（h1 本身不可 Tab）
            - @keydown.enter 让键盘用户回车也能触发（原生 <a> 不需要，但这里是 h1） -->
-      <h1
+      <div
         class="logo"
         role="link"
         tabindex="0"
@@ -112,70 +150,99 @@ async function handleLogout()
         @click="router.push('/')"
         @keydown.enter="router.push('/')"
       >
-        逍遥集市
-      </h1>
+        <span class="logo-mark">逍</span>
+        <span class="logo-text">逍遥集市</span>
+      </div>
+
+      <!-- ═══════════ PC 主导航 ═══════════ -->
+      <nav class="main-nav hide-mobile" aria-label="主导航">
+        <router-link to="/" class="nav-link" :class="{ active: route.path === '/' }">
+          首页
+        </router-link>
+        <template v-if="userStore.isLoggedIn">
+          <router-link to="/my" class="nav-link" :class="{ active: route.path === '/my' }">
+            我的发布
+          </router-link>
+          <router-link
+            to="/favorites"
+            class="nav-link"
+            :class="{ active: route.path === '/favorites' }"
+          >
+            我的收藏
+          </router-link>
+        </template>
+      </nav>
 
       <!-- ═══════════ PC 水平导航（>=768px 显示） ═══════════ -->
       <!-- hide-mobile 是全局工具类：手机端 display: none -->
       <div class="pc-nav hide-mobile">
         <!-- 未登录：发布 + 登录 + 注册 -->
         <template v-if="!userStore.isLoggedIn">
-          <el-dropdown trigger="click" @command="handlePublishCommand">
-            <el-button type="primary">
-              <el-icon><Plus /></el-icon>
+          <a-dropdown :trigger="['click']">
+            <a-button type="primary" class="btn-gradient">
+              <PlusOutlined />
               <span>发布</span>
-              <el-icon class="arrow"><ArrowDown /></el-icon>
-            </el-button>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item command="sell">发布售卖</el-dropdown-item>
-                <el-dropdown-item command="wanted">发布求购</el-dropdown-item>
-              </el-dropdown-menu>
+              <DownOutlined class="arrow" />
+            </a-button>
+            <template #overlay>
+              <a-menu @click="handlePublishCommand">
+                <a-menu-item key="sell">发布售卖</a-menu-item>
+                <a-menu-item key="wanted">发布求购</a-menu-item>
+              </a-menu>
             </template>
-          </el-dropdown>
-          <el-button @click="router.push('/login')">登录</el-button>
-          <el-button @click="router.push('/register')">注册</el-button>
+          </a-dropdown>
+          <a-button @click="router.push('/login')">登录</a-button>
+          <a-button @click="router.push('/register')">注册</a-button>
         </template>
 
         <!-- 已登录：发布 + 用户下拉 -->
         <template v-else>
-          <el-dropdown trigger="click" @command="handlePublishCommand">
-            <el-button type="primary">
-              <el-icon><Plus /></el-icon>
+          <a-dropdown :trigger="['click']">
+            <a-button type="primary" class="btn-gradient">
+              <PlusOutlined />
               <span>发布</span>
-              <el-icon class="arrow"><ArrowDown /></el-icon>
-            </el-button>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item command="sell">发布售卖</el-dropdown-item>
-                <el-dropdown-item command="wanted">发布求购</el-dropdown-item>
-              </el-dropdown-menu>
+              <DownOutlined class="arrow" />
+            </a-button>
+            <template #overlay>
+              <a-menu @click="handlePublishCommand">
+                <a-menu-item key="sell">发布售卖</a-menu-item>
+                <a-menu-item key="wanted">发布求购</a-menu-item>
+              </a-menu>
             </template>
-          </el-dropdown>
+          </a-dropdown>
 
-          <el-dropdown trigger="click" @command="handleCommand">
+          <a-dropdown :trigger="['click']">
             <div class="user-trigger">
-              <el-avatar :size="32" class="avatar">{{ avatarText }}</el-avatar>
+              <a-avatar :size="32" class="avatar">{{ avatarText }}</a-avatar>
               <span class="username">{{ displayName }}</span>
-              <el-icon class="arrow"><ArrowDown /></el-icon>
+              <DownOutlined class="arrow" />
             </div>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item command="my">
-                  <el-icon><List /></el-icon>
+            <template #overlay>
+              <a-menu @click="handleCommand">
+                <a-menu-item key="my">
+                  <UnorderedListOutlined />
                   我的信息
-                </el-dropdown-item>
-                <el-dropdown-item v-if="userStore.isAdmin" command="admin">
-                  <el-icon><Setting /></el-icon>
+                </a-menu-item>
+                <a-menu-item key="favorites">
+                  <HeartOutlined />
+                  我的收藏
+                </a-menu-item>
+                <a-menu-item v-if="userStore.isAdmin" key="admin">
+                  <SettingOutlined />
                   管理后台
-                </el-dropdown-item>
-                <el-dropdown-item divided command="logout">
-                  <el-icon><SwitchButton /></el-icon>
+                </a-menu-item>
+                <a-menu-item key="password">
+                  <LockOutlined />
+                  修改密码
+                </a-menu-item>
+                <a-menu-divider />
+                <a-menu-item key="logout">
+                  <LogoutOutlined />
                   退出登录
-                </el-dropdown-item>
-              </el-dropdown-menu>
+                </a-menu-item>
+              </a-menu>
             </template>
-          </el-dropdown>
+          </a-dropdown>
         </template>
       </div>
 
@@ -187,26 +254,27 @@ async function handleLogout()
         aria-label="打开菜单"
         @click="drawerOpen = true"
       >
-        <el-icon :size="24"><Menu /></el-icon>
+        <MenuOutlined :style="{ fontSize: '20px' }" />
       </button>
     </div>
 
     <!-- ═══════════ 手机抽屉：从右侧滑入 ═══════════ -->
-    <!-- el-drawer：Element Plus 抽屉组件
-         - v-model 双向绑定开关
-         - direction="rtl" 从右向左滑入（left/right/top/bottom 都行）
-         - size="280px" 抽屉宽度，占据屏幕右侧一小半 -->
-    <el-drawer
-      v-model="drawerOpen"
-      direction="rtl"
-      size="280px"
-      :with-header="false"
+    <!-- a-drawer：Ant Design 抽屉组件
+         - v-model:open 双向绑定开关（v4 用 open，不是 visible）
+         - placement="right" 从右侧滑入
+         - :width 抽屉宽度 -->
+    <a-drawer
+      v-model:open="drawerOpen"
+      placement="right"
+      :width="280"
+      :closable="false"
+      :body-style="{ padding: '0' }"
       class="mobile-drawer"
     >
       <div class="drawer-content">
         <!-- 头部：显示用户信息（已登录）或访客提示 -->
         <div v-if="userStore.isLoggedIn" class="drawer-header">
-          <el-avatar :size="48" class="avatar">{{ avatarText }}</el-avatar>
+          <a-avatar :size="48" class="avatar">{{ avatarText }}</a-avatar>
           <div class="user-info">
             <div class="user-name">{{ displayName }}</div>
             <div class="user-role">{{ userStore.isAdmin ? '管理员' : '普通用户' }}</div>
@@ -224,11 +292,11 @@ async function handleLogout()
         <!-- 发布区（登录/未登录都能看到，未登录点后被路由守卫拦到登录页） -->
         <div class="drawer-section-title">发布信息</div>
         <button class="drawer-item" @click="navigate('/publish')">
-          <el-icon><Sell /></el-icon>
+          <ShoppingOutlined class="drawer-icon" />
           <span>发布售卖</span>
         </button>
         <button class="drawer-item" @click="navigate('/publish/wanted')">
-          <el-icon><ShoppingCart /></el-icon>
+          <ShoppingCartOutlined class="drawer-icon" />
           <span>发布求购</span>
         </button>
 
@@ -238,19 +306,27 @@ async function handleLogout()
         <template v-if="userStore.isLoggedIn">
           <div class="drawer-section-title">我的</div>
           <button class="drawer-item" @click="navigate('/my')">
-            <el-icon><List /></el-icon>
+            <UnorderedListOutlined class="drawer-icon" />
             <span>我的信息</span>
+          </button>
+          <button class="drawer-item" @click="navigate('/favorites')">
+            <HeartOutlined class="drawer-icon" />
+            <span>我的收藏</span>
           </button>
           <button
             v-if="userStore.isAdmin"
             class="drawer-item"
             @click="navigate('/admin')"
           >
-            <el-icon><Setting /></el-icon>
+            <SettingOutlined class="drawer-icon" />
             <span>管理后台</span>
           </button>
+          <button class="drawer-item" @click="openPasswordFromDrawer">
+            <LockOutlined class="drawer-icon" />
+            <span>修改密码</span>
+          </button>
           <button class="drawer-item danger" @click="handleLogout">
-            <el-icon><SwitchButton /></el-icon>
+            <LogoutOutlined class="drawer-icon" />
             <span>退出登录</span>
           </button>
         </template>
@@ -259,16 +335,19 @@ async function handleLogout()
         <template v-else>
           <div class="drawer-section-title">账户</div>
           <button class="drawer-item" @click="navigate('/login')">
-            <el-icon><User /></el-icon>
+            <UserOutlined class="drawer-icon" />
             <span>登录</span>
           </button>
           <button class="drawer-item" @click="navigate('/register')">
-            <el-icon><Plus /></el-icon>
+            <PlusOutlined class="drawer-icon" />
             <span>注册新账号</span>
           </button>
         </template>
       </div>
-    </el-drawer>
+    </a-drawer>
+
+    <!-- 修改密码弹窗：放在 header 内，PC 下拉菜单和手机抽屉共用同一个实例 -->
+    <ChangePasswordModal v-model:open="passwordModalOpen" />
   </header>
 </template>
 
@@ -278,70 +357,154 @@ async function handleLogout()
 
 .header
 {
-    background: var(--bg-card);
-    box-shadow: var(--shadow-sm);
+    /* 毛玻璃顶栏：滚动时内容从下面透出来，比纯白底更有层次 */
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: saturate(180%) blur(14px);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    border-bottom: 1px solid var(--border-lighter);
     position: sticky;
     top: 0;
     z-index: 100;
 }
 
-/* .container 已提供 max-width 1200px + 自动居中；这里只补上上下 padding 和 flex 布局 */
+/* .container 已提供 max-width 1200px + 自动居中；这里只补上高度和 flex 布局 */
 .header-inner
 {
-    padding-top: 12px;
-    padding-bottom: 12px;
+    height: var(--header-height);
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 32px;
 
     @include mobile
     {
-        padding-top: 10px;
-        padding-bottom: 10px;
+        height: 58px;
+        gap: 12px;
+        justify-content: space-between;
     }
 }
 
+/* ═══════════ Logo ═══════════ */
 .logo
 {
-    font-size: 22px;
-    color: var(--color-primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
     cursor: pointer;
     user-select: none;
-    margin: 0;
+    flex-shrink: 0;
+}
 
-    @include mobile
+.logo-mark
+{
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: var(--gradient-brand);
+    box-shadow: var(--shadow-glow);
+    color: #fff;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.logo-text
+{
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--text-primary);
+}
+
+@include mobile
+{
+    .logo-mark
+    {
+        width: 32px;
+        height: 32px;
+        font-size: 17px;
+        border-radius: 10px;
+    }
+
+    .logo-text
     {
         font-size: 18px;
     }
 }
 
-/* ═══════════ PC 水平导航区 ═══════════ */
+/* ═══════════ PC 主导航 ═══════════ */
+.main-nav
+{
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+}
+
+.nav-link
+{
+    position: relative;
+    padding: 8px 14px;
+    border-radius: var(--radius-pill);
+    color: var(--text-regular);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 0.2s, background 0.2s;
+
+    &:hover
+    {
+        color: var(--color-primary-strong);
+        background: var(--color-primary-soft);
+    }
+
+    &.active
+    {
+        color: var(--color-primary-strong);
+        background: var(--color-primary-soft);
+        font-weight: 600;
+    }
+}
+
+/* ═══════════ PC 右侧操作区 ═══════════ */
 .pc-nav
 {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
+    margin-left: auto;
+}
+
+/* 下拉触发器里的图标与文字之间留一点间距 */
+.pc-nav :deep(.ant-btn > .anticon + span)
+{
+    margin-inline-start: 6px;
 }
 
 .user-trigger
 {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     cursor: pointer;
-    padding: 4px 8px;
-    border-radius: 20px;
-    transition: background 0.2s;
+    padding: 4px 10px 4px 4px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-lighter);
+    background: #fff;
+    transition: border-color 0.2s, box-shadow 0.2s;
 
     &:hover
     {
-        background: var(--bg-page);
+        border-color: #c7d2fe;
+        box-shadow: 0 4px 14px -6px rgba(99, 102, 241, 0.35);
     }
 }
 
 .avatar
 {
-    background: var(--color-primary);
+    background: var(--gradient-brand);
     color: #fff;
     font-weight: 600;
     font-size: 14px;
@@ -386,12 +549,6 @@ async function handleLogout()
 }
 
 /* ═══════════ 抽屉内部 ═══════════ */
-/* :deep 穿透 scoped，用于给 el-drawer 内部的元素改样式 */
-.mobile-drawer :deep(.el-drawer__body)
-{
-    padding: 0;
-}
-
 .drawer-content
 {
     display: flex;
@@ -405,7 +562,7 @@ async function handleLogout()
     align-items: center;
     gap: 12px;
     padding: 24px 20px;
-    background: linear-gradient(135deg, var(--color-primary) 0%, #79bbff 100%);
+    background: var(--gradient-brand);
     color: #fff;
 
     &.guest
@@ -486,17 +643,18 @@ async function handleLogout()
     {
         color: var(--color-danger);
     }
+}
 
-    .el-icon
-    {
-        font-size: 18px;
-        color: var(--text-secondary);
-        flex-shrink: 0;
-    }
+/* 抽屉项里的图标（AntD 图标渲染成 <span class="anticon">） */
+.drawer-icon
+{
+    font-size: 18px;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+}
 
-    &.danger .el-icon
-    {
-        color: var(--color-danger);
-    }
+.drawer-item.danger .drawer-icon
+{
+    color: var(--color-danger);
 }
 </style>

@@ -1,0 +1,313 @@
+// ============================================================================
+// 逍遥集市 - 全局视觉主题
+// ----------------------------------------------------------------------------
+// 设计方向：现代潮流电商（浅色底 + 紫蓝渐变 + 大圆角 + 柔和阴影）
+//
+// 这个文件做三件事：
+//   1. 定义整站 CSS 变量（颜色 / 圆角 / 阴影 / 间距）
+//   2. 提供页面级通用工具类（.surface / .page-head / .brand-gradient ...）
+//   3. 少量 AntD 组件的全局微调（组件主色由 App.vue 的 ConfigProvider 控制）
+//
+// 注意：不要把具体业务样式写进来。页面自己的样式仍放在各自 .vue 的 scoped 块里。
+// ============================================================================
+
+:root
+{
+    // —— 品牌色 ——
+    --color-primary:        #6366f1;   // 主色：靛蓝
+    --color-primary-strong: #4f46e5;
+    --color-primary-soft:   #eef2ff;
+    --color-accent:         #8b5cf6;   // 辅助色：紫罗兰
+    --color-cyan:           #06b6d4;
+    --gradient-brand:       linear-gradient(135deg, #6366f1 0%, #8b5cf6 55%, #a855f7 100%);
+    --gradient-brand-soft:  linear-gradient(135deg, #eef2ff 0%, #f5f3ff 50%, #fdf4ff 100%);
+    --gradient-hero:        linear-gradient(135deg, #4f46e5 0%, #6d28d9 45%, #8b5cf6 100%);
+
+    // —— 功能色 ——
+    --color-success: #10b981;
+    --color-warning: #f59e0b;
+    --color-danger:  #ef4444;
+    --color-info:    #71717a;
+
+    // —— 文字 ——
+    --text-primary:     #18181b;
+    --text-regular:     #3f3f46;
+    --text-secondary:   #71717a;
+    --text-placeholder: #a1a1aa;
+
+    // —— 边框 ——
+    --border-base:    #e4e4e7;
+    --border-light:   #ededf2;
+    --border-lighter: #f2f2f7;
+
+    // —— 背景 ——
+    --bg-page:     #f6f7fb;
+    --bg-card:     #ffffff;
+    --bg-elevated: #ffffff;
+    --bg-muted:    #fafafb;
+
+    // —— 间距 ——
+    --gap-xs: 4px;
+    --gap-sm: 8px;
+    --gap-md: 16px;
+    --gap-lg: 24px;
+    --gap-xl: 32px;
+
+    // —— 圆角 ——
+    --radius-sm:  8px;
+    --radius-md:  12px;
+    --radius-lg:  18px;
+    --radius-xl:  24px;
+    --radius-pill: 999px;
+
+    // —— 阴影 ——
+    --shadow-xs: 0 1px 2px rgba(24, 24, 27, 0.04);
+    --shadow-sm: 0 2px 8px rgba(24, 24, 27, 0.05);
+    --shadow-md: 0 10px 28px -12px rgba(24, 24, 27, 0.16);
+    --shadow-lg: 0 24px 60px -24px rgba(79, 70, 229, 0.28);
+    --shadow-glow: 0 10px 30px -10px rgba(99, 102, 241, 0.45);
+
+    // —— 布局 ——
+    --container-max: 1200px;
+    --header-height: 68px;
+    --touch-min: 44px;
+}
+
+// ============================================================================
+// 基础排版
+// ============================================================================
+html,
+body
+{
+    background: var(--bg-page);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+        'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans', Roboto, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    // 中文正文行高：比浏览器默认的 1.2 舒展，长文本更好读
+    line-height: 1.6;
+    // 防止个别长内容把整页撑出横向滚动条（移动端尤其明显）。
+    // 用 clip 而不是 hidden：hidden 会让 body 变成滚动容器，导致 position: sticky 失效
+    overflow-x: clip;
+}
+
+// 页面底色加两团极淡的紫蓝光晕，避免大面积纯灰显得"后台管理系统"
+body
+{
+    background-image:
+        radial-gradient(720px 420px at 8% -8%, rgba(99, 102, 241, 0.07), transparent 62%),
+        radial-gradient(640px 420px at 100% 0%, rgba(139, 92, 246, 0.07), transparent 60%);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+}
+
+h1, h2, h3, h4
+{
+    letter-spacing: -0.01em;
+}
+
+// 数字用表格数字宽度，价格/统计对齐更整齐
+.tabular-nums
+{
+    font-variant-numeric: tabular-nums;
+}
+
+// ============================================================================
+// 页面骨架
+// ============================================================================
+// 通用页面容器：所有列表类页面用同一套宽度和留白
+.page-shell
+{
+    width: 100%;
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding: 28px var(--gap-lg) 56px;
+    box-sizing: border-box;
+
+    @media (max-width: 767px)
+    {
+        padding: 16px var(--gap-md) 40px;
+    }
+}
+
+// 白色浮层卡片：面板、表单、统计卡都用它
+.surface
+{
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-lighter);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+// 页面标题区：标题 + 副标题 + 右侧操作
+.page-head
+{
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+
+    .page-head__title
+    {
+        margin: 0;
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .page-head__sub
+    {
+        margin: 6px 0 0;
+        color: var(--text-secondary);
+        font-size: 14px;
+    }
+
+    @media (max-width: 767px)
+    {
+        margin-bottom: 16px;
+
+        .page-head__title { font-size: 21px; }
+    }
+}
+
+// ============================================================================
+// 品牌装饰
+// ============================================================================
+.brand-gradient
+{
+    background: var(--gradient-brand);
+}
+
+.brand-text
+{
+    background: var(--gradient-brand);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+// 渐变主按钮（用于 Hero、详情页 CTA 这类需要突出的位置）
+.btn-gradient
+{
+    background: var(--gradient-brand) !important;
+    border: none !important;
+    color: #fff !important;
+    box-shadow: var(--shadow-glow);
+
+    &:hover,
+    &:focus
+    {
+        filter: brightness(1.05);
+        box-shadow: 0 14px 34px -12px rgba(99, 102, 241, 0.6);
+    }
+}
+
+// ============================================================================
+// AntD 全局微调
+// ----------------------------------------------------------------------------
+// 主色、圆角、字体等由 App.vue 的 ConfigProvider 统一注入。
+// 这里只处理 ConfigProvider 表达能力之外、或者需要覆盖默认质感的部分。
+// ============================================================================
+
+// 卡片：默认阴影换成更轻的浮层感
+.ant-card
+{
+    border-color: var(--border-lighter);
+    box-shadow: var(--shadow-xs);
+}
+
+// 表格：圆角容器 + 表头淡灰
+.ant-table-wrapper .ant-table
+{
+    border-radius: var(--radius-md);
+}
+
+.ant-table-wrapper .ant-table-thead > tr > th
+{
+    background: var(--bg-muted);
+    font-weight: 600;
+    color: var(--text-regular);
+}
+
+// 标签：胶囊形，弱化"后台表格"感。
+// 注意不要统一设置背景色 —— 业务里用 color="red" 之类的标签需要保留自己的底色。
+.ant-tag
+{
+    border-radius: var(--radius-pill);
+    padding-inline: 10px;
+}
+
+// 分页：当前页用品牌色实心
+.ant-pagination .ant-pagination-item-active
+{
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+
+    a
+    {
+        color: #fff;
+    }
+}
+
+// 输入框聚焦光环更柔和
+.ant-input-affix-wrapper-focused,
+.ant-input:focus,
+.ant-input-focused
+{
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+// 下拉菜单：圆角 + 浮层阴影
+.ant-dropdown .ant-dropdown-menu,
+.ant-select-dropdown
+{
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    padding: 6px;
+
+    .ant-dropdown-menu-item,
+    .ant-select-item
+    {
+        border-radius: var(--radius-sm);
+    }
+}
+
+// 空状态：图标淡一点，别抢正文
+.ant-empty-description
+{
+    color: var(--text-secondary);
+}
+
+// ============================================================================
+// 滚动条（桌面端）：细一点、浅一点
+// ============================================================================
+@media (min-width: 768px)
+{
+    *::-webkit-scrollbar
+    {
+        width: 10px;
+        height: 10px;
+    }
+
+    *::-webkit-scrollbar-thumb
+    {
+        background: #d4d4d8;
+        border: 3px solid transparent;
+        background-clip: content-box;
+        border-radius: 999px;
+
+        &:hover
+        {
+            background: #a1a1aa;
+            background-clip: content-box;
+        }
+    }
+
+    *::-webkit-scrollbar-track
+    {
+        background: transparent;
+    }
+}

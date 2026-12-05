@@ -1,16 +1,23 @@
 package com.xiaoyao.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.xiaoyao.dto.AdminResetPasswordRequest;
+import com.xiaoyao.dto.AdminUserStatusRequest;
 import com.xiaoyao.dto.CategoryRequest;
 import com.xiaoyao.entity.Category;
-import com.xiaoyao.entity.Listing;
+import com.xiaoyao.entity.User;
 import com.xiaoyao.service.CategoryService;
 import com.xiaoyao.service.ListingService;
 import com.xiaoyao.service.StatisticsService;
+import com.xiaoyao.service.UserService;
+import com.xiaoyao.vo.AdminUserVO;
+import com.xiaoyao.vo.ListingSummaryVO;
 import com.xiaoyao.vo.Result;
 import com.xiaoyao.vo.StatisticsVO;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -33,6 +40,8 @@ import java.util.List;
  * 因此本 Controller 不再重复做角色判断，专注业务动作即可。
  */
 @RestController
+// @Tag：OpenAPI 文档里的分组名
+@Tag(name = "管理后台", description = "信息审核、分类维护与用户管理（需要 ADMIN 角色）")
 @RequestMapping("/api/admin")
 @RequiredArgsConstructor
 public class AdminController
@@ -41,6 +50,7 @@ public class AdminController
     private final ListingService listingService;
     private final CategoryService categoryService;
     private final StatisticsService statisticsService;
+    private final UserService userService;
 
     // ============ 信息管理 ============
 
@@ -53,7 +63,7 @@ public class AdminController
      *   - 支持按 userId 反查某用户全部内容
      */
     @GetMapping("/listings")
-    public Result<Page<Listing>> listAll(
+    public Result<Page<ListingSummaryVO>> listAll(
             @RequestParam(required = false) Integer type,
             @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) Integer status,
@@ -146,6 +156,70 @@ public class AdminController
     {
         categoryService.deleteCategory(id);
         return Result.success("已删除", null);
+    }
+
+    // ============ 用户管理 ============
+
+    /**
+     * 分页查询用户
+     * GET /api/admin/users?keyword=xxx&status=0&role=1&page=1&size=10
+     *
+     * keyword 同时匹配用户名和昵称；status / role 都是可选筛选项。
+     */
+    @GetMapping("/users")
+    public Result<Page<AdminUserVO>> listUsers(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Integer status,
+            @RequestParam(required = false) Integer role,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size)
+    {
+        return Result.success(userService.pageUsers(keyword, status, role, page, size));
+    }
+
+    /**
+     * 启用 / 禁用用户
+     * PUT /api/admin/users/{id}/status  body: {"status":0|1}
+     *
+     * 注意 status 语义：0-禁用，1-正常（不是 listing 的 0/1/2）。
+     * 禁用只阻止后续登录，已登录的 Session 会保留到过期。
+     */
+    @PutMapping("/users/{id}/status")
+    public Result<Void> updateUserStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody AdminUserStatusRequest req,
+            Authentication authentication)
+    {
+        User operator = userService.findByUsername(authentication.getName());
+        if (operator == null)
+        {
+            return Result.error(401, "当前登录用户不存在");
+        }
+
+        userService.updateUserStatus(operator.getId(), id, req.getStatus());
+        return Result.success(req.getStatus() == 1 ? "已启用" : "已禁用", null);
+    }
+
+    /**
+     * 重置用户密码
+     * PUT /api/admin/users/{id}/password  body: {"newPassword":"..."}
+     *
+     * 不要求原密码（管理员代客重置场景）；复杂度规则与注册一致。
+     */
+    @PutMapping("/users/{id}/password")
+    public Result<Void> resetUserPassword(
+            @PathVariable Long id,
+            @Valid @RequestBody AdminResetPasswordRequest req,
+            Authentication authentication)
+    {
+        User operator = userService.findByUsername(authentication.getName());
+        if (operator == null)
+        {
+            return Result.error(401, "当前登录用户不存在");
+        }
+
+        userService.resetPassword(operator.getId(), id, req.getNewPassword());
+        return Result.success("密码已重置", null);
     }
 
     // ============ 统计 ============

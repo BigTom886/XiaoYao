@@ -4,12 +4,15 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.header.writers.PermissionsPolicyHeaderWriter;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 
 // @Configuration：Spring 注解，标识这是一个配置类
 @Configuration
@@ -37,18 +40,79 @@ public class SecurityConfig
         http
                 // 关闭 CSRF：本项目使用 session + 前后端分离，不使用表单 POST 提交，故可关闭
                 .csrf(AbstractHttpConfigurer::disable)
+                // 安全响应头（tasks.md T078）
+                // 这里把默认行为显式写出来，原因有二：
+                //   1. Spring Security 的默认值会随版本变化，写出来才算"约定"，升级时不会悄悄变
+                //   2. 默认之外还要补几个（Referrer-Policy、Permissions-Policy、CSP），
+                //      这些不开就完全没有
+                .headers(headers -> headers
+                        // 禁止浏览器猜 MIME 类型。不开的话，用户上传的 .txt 里写满 HTML
+                        // 也有可能被当成网页执行（历史上 IE 的嗅探漏洞就是这么来的）
+                        .contentTypeOptions(Customizer.withDefaults())
+                        // 禁止被 iframe 嵌套 → 防点击劫持（Clickjacking）：
+                        // 攻击者把自己的页面套在中间，诱导用户点到我们页面上的"删除"按钮
+                        .frameOptions(frame -> frame.deny())
+                        // 跨站跳转时不带完整 URL。我们的 URL 里有 /api/listings/{id} 这种
+                        // 无害信息，但将来若出现 token、手机号等敏感查询参数，
+                        // 默认的 full referer 会把它泄露给第三方站点
+                        .referrerPolicy(referrer -> referrer
+                                .policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER))
+                        // 关掉用不到的浏览器能力：摄像头、麦克风、定位。
+                        // 一个交易集市不需要这些权限，关掉能缩小被滥用的面。
+                        // 用 addHeaderWriter 而不是 permissionsPolicyHeader(...)：
+                        // 后者是 Spring Security 6.3 才加的便捷方法，本项目锁在 6.2.8，
+                        // 直接 new 写入器在各个版本上都可用
+                        .addHeaderWriter(new PermissionsPolicyHeaderWriter(
+                                "camera=(), microphone=(), geolocation=(), payment=()"))
+                        // 内容安全策略：兜住 XSS 的最后一道防线。
+                        // 即使某天有用户输入被漏转义进了页面，CSP 也会拦住外链脚本执行。
+                        //   - script-src 'self'：只允许同源脚本，杜绝第三方 CDN 被投毒
+                        //   - style-src 'self' 'unsafe-inline'：Element Plus 的组件会写行内样式，
+                        //     这条放开的是 style，不是 script，对 XSS 防护影响很小
+                        //   - img-src 'self' data:：图片只来自本站和 data URI（前端预览用）
+                        //   - object-src 'none'：禁止 <object>/<embed>，这类标签常被用来绕过
+                        //   - frame-ancestors 'none'：CSP 层的防嵌套，和 X-Frame-Options 双保险
+                        .contentSecurityPolicy(csp -> csp.policyDirectives(
+                                "default-src 'self'; "
+                                        + "script-src 'self'; "
+                                        + "style-src 'self' 'unsafe-inline'; "
+                                        + "img-src 'self' data:; "
+                                        + "font-src 'self' data:; "
+                                        + "connect-src 'self'; "
+                                        + "object-src 'none'; "
+                                        + "base-uri 'self'; "
+                                        + "form-action 'self'; "
+                                        + "frame-ancestors 'none'")))
                 // 配置 URL 访问规则
                 .authorizeHttpRequests(auth -> auth
                         // 注册和登录接口允许匿名访问
                         .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
-                        // "我的信息"必须登录 —— 放在下面的 permitAll 之前，
-                        // 因为 Spring Security 按顺序匹配，第一条命中即生效
-                        .requestMatchers(HttpMethod.GET, "/api/listings/my").authenticated()
+                        // "我的信息"和"我的收藏"必须登录 —— 放在下面的 permitAll 之前，
+                        // 因为 Spring Security 按顺序匹配，第一条命中即生效。
+                        // 少了"我的收藏"这一条，它会被下面的 GET /api/listings/** permitAll
+                        // 先命中，游客就能拿到别人的收藏列表。
+                        .requestMatchers(HttpMethod.GET, "/api/listings/my", "/api/listings/favorites").authenticated()
+                        // 浏览量计数端点是 POST —— POST 不在下面 GET 的 permitAll 范围内，
+                        // 不显式放行的话会落到 anyRequest().authenticated()，
+                        // 游客打开详情页直接 401，整个浏览功能就废了。
+                        // Ant 路径里的 * 匹配恰好一个路径段：
+                        //   /api/listings/*/view     → 匹配 /api/listings/123/view
+                        //   /api/listings/*/favorite → 不匹配（不在这条规则里）
+                        .requestMatchers(HttpMethod.POST, "/api/listings/*/view").permitAll()
                         // 浏览信息和分类的 GET 请求允许匿名访问
                         .requestMatchers(HttpMethod.GET, "/api/listings", "/api/listings/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/categories").permitAll()
+                        // 用户公开主页：只有昵称、注册时间、公开信息，游客也能看。
+                        // 少了这一条，前端点发布者昵称会被 401 顶回来 ——
+                        // 而"看卖家还卖过什么"恰恰是未登录用户判断是不是骗子时最需要的
+                        .requestMatchers(HttpMethod.GET, "/api/users/**").permitAll()
                         // 静态图片资源允许匿名访问
                         .requestMatchers("/uploads/**").permitAll()
+                        // API 文档（tasks.md T081）：Swagger UI 自己会去拉 /v3/api-docs，
+                        // 这些请求不带登录态，必须放行，否则页面能打开但文档一直加载失败。
+                        // 真正的开关在 springdoc.api-docs.enabled —— 关掉时这些路径直接 404，
+                        // 所以这里放行不会在线上留下后门
+                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         // 管理后台接口需要 ADMIN 角色
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         // 其余所有接口都需要登录

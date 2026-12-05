@@ -1,5 +1,6 @@
 package com.xiaoyao.dto;
 
+import com.xiaoyao.validation.ValidContact;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -62,5 +63,9 @@ public class RegisterRequest
      * v1 只做长度校验，不强制格式（允许各种自定义写法）
      */
     @Size(max = 50, message = "联系方式最多 50 个字符")
+    // @ValidContact：同样的字符白名单。注册时填的联系方式会回填进"发布信息"表单，
+    // 最终展示在详情页上，所以注册这边也得挡一次 ——
+    // 只在发布接口上校验的话，注册留的"坏联系方式"仍然会漏到页面上
+    @ValidContact
     private String contact;
 }

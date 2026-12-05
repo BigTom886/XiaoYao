@@ -83,3 +83,30 @@ export function fetchCurrentUser(): Promise<ApiResult<User>>
 {
   return request.get<ApiResult<User>, ApiResult<User>>('/auth/me', { silent: true })
 }
+
+/**
+ * 修改密码的参数
+ * 后端要求提供原密码 —— 只靠 Session 不足以证明"操作的人就是本人"
+ * （比如没锁屏的公共电脑）
+ */
+export interface ChangePasswordParams
+{
+  oldPassword: string
+  newPassword: string
+}
+
+/**
+ * 修改密码（需登录）
+ *
+ * 成功后**不会**自动登出：后端没有做会话集中管理，
+ * 踢掉所有会话需要额外基础设施，所以当前会话继续有效。
+ *
+ * 常见错误（都是 code=400，不是 HTTP 400）：
+ *   - 原密码不正确
+ *   - 新密码不能与原密码相同
+ *   - 新密码不满足复杂度（≥8 位且含字母和数字）
+ */
+export function changePassword(params: ChangePasswordParams): Promise<ApiResult<void>>
+{
+  return request.put<ApiResult<void>, ApiResult<void>>('/auth/password', params)
+}

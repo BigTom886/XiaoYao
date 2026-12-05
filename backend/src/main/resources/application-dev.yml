@@ -4,23 +4,30 @@ spring:
     username: root
     password: 123456
     driver-class-name: com.mysql.cj.jdbc.Driver
-    hikari:
-      maximum-pool-size: 10
-      minimum-idle: 5
-      connection-timeout: 30000
-      idle-timeout: 600000
-      max-lifetime: 1800000
-
-  web:
-    resources:
-      static-locations:
-        - classpath:/static/
-        - file:${user.dir}/uploads/
+    # 连接池参数统一放在 application.yml 的 spring.datasource.hikari 里，
+    # 这里不再覆盖，避免两处配置打架
 
 server:
   port: 8080
   error:
     include-message: always
 
+# 图片上传目录。
+# 相对路径相对于"上传根目录"（<后端模块目录>/uploads/）解析，
+# 即最终落在 backend/uploads/listings/ —— 正好被 /uploads/** 静态映射覆盖到。
+# ⚠️ 不要写 ${user.dir}：那是进程工作目录，IDE 启动时是项目根目录，
+#    会导致"文件写到 A 目录、静态映射读 B 目录"，页面全是破图。
+#    需要换地方时用系统属性 xiaoyao.upload.dir 或环境变量 XIAOYAO_UPLOAD_DIR（绝对路径）。
 upload:
-  path: ${user.dir}/uploads/listings
+  path: listings
+
+# 开发环境打开 API 文档：
+#   Swagger UI : http://localhost:8080/swagger-ui.html
+#   JSON 描述  : http://localhost:8080/v3/api-docs
+# 用法：先调 /api/auth/login，浏览器会存下 JSESSIONID，
+#       之后其它接口自动带上 —— 不需要手动填 Token
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

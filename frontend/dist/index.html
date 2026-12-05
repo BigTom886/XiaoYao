@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- ==================== SEO 基础（tasks.md T075） ==================== -->
+    <!-- 标题和描述是搜索结果里唯一会展示的两行文字。
+         原来只有 title，没有 description —— 搜索引擎会自己截一段正文当描述，
+         截到哪句全凭运气。 -->
+    <title>逍遥 - 游戏交易集市</title>
+    <meta
+      name="description"
+      content="逍遥是一个游戏账号与虚拟物品交易集市：发布售卖或求购信息，浏览分门别类的装备、账号、材料，全程免佣金。"
+    />
+    <meta name="keywords" content="游戏交易,账号交易,游戏账号,虚拟物品,装备交易,游戏集市" />
+
+    <!-- 允许搜索引擎收录。如果哪天要做成内部系统，把这里改成 noindex 就行，
+         不用去搜索引擎后台一条条提交删除 -->
+    <meta name="robots" content="index, follow" />
+
+    <!-- 主题色：手机浏览器地址栏会染成这个颜色，视觉上和页面连成一体 -->
+    <meta name="theme-color" content="#6366f1" />
+
+    <!-- ==================== 社交分享卡片 ==================== -->
+    <!-- 链接被分享到微信/QQ/微博/ Discord 时，这些标签决定卡片长什么样。
+         没有它们，卡片就只有一条光秃秃的 URL。 -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="逍遥" />
+    <meta property="og:title" content="逍遥 - 游戏交易集市" />
+    <meta
+      property="og:description"
+      content="发布售卖或求购信息，浏览分门别类的游戏装备、账号与材料。"
+    />
+    <meta name="twitter:card" content="summary" />
+
+    <!-- 注：这里原来指向 /vite.svg，但项目没有 public 目录，那个文件根本不存在，
+         浏览器每次都会请求一个 404。改成内联的 data URI 笑脸图标，
+         既不依赖外部文件，也省掉一次请求 -->
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23g)'/%3E%3Ctext x='50' y='68' font-size='54' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='600'%3E%E9%80%8D%3C/text%3E%3C/svg%3E"
+    />
+    <script type="module" crossorigin src="/assets/index-CbEYO0XO.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vue-vendor-AoGjJ6P2.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-D57OOyYC.js">
+    <link rel="modulepreload" crossorigin href="/assets/ant-design-icons-CcMXSMCD.js">
+    <link rel="modulepreload" crossorigin href="/assets/ant-design-CqNbOLjv.js">
+    <link rel="stylesheet" crossorigin href="/assets/ant-design-B6snAd4S.css">
+    <link rel="stylesheet" crossorigin href="/assets/index-DyihBNKI.css">
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
+</html>

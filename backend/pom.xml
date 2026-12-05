@@ -21,12 +21,27 @@
     <description>游戏交易集市平台后端服务</description>
 
     <properties>
-        <java.version>17</java.version>
-        <maven.compiler.source>17</maven.compiler.source>
-        <maven.compiler.target>17</maven.compiler.target>
+        <java.version>21</java.version>
+        <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <mybatis-plus.version>3.5.7</mybatis-plus.version>
         <hutool.version>5.8.25</hutool.version>
+        <!-- springdoc 2.3.0 是给 Spring Boot 3.2.x 用的那一版；
+             2.8.x 面向 Boot 3.4+，混用会出现运行时类找不到 -->
+        <springdoc.version>2.3.0</springdoc.version>
+        <!--
+          这些标签的测试默认不参与 mvn test，需要显式放开：
+
+            loadtest  —— 压测：连真实 MySQL、造几万条数据
+            devsetup  —— 开发库初始化：建库导表，会清空已有数据
+
+          跑它们时用 -Dexcluded.test.groups=none 关掉排除。
+
+          这里故意做成"属性"而不是写死在插件配置里 ——
+          Maven 里插件配置一旦写死，命令行 -D 就压不过它（命令行属性优先级低于 POM 配置）。
+        -->
+        <excluded.test.groups>loadtest,devsetup</excluded.test.groups>
     </properties>
 
     <dependencies>
@@ -76,6 +91,14 @@
             <version>${hutool.version}</version>
         </dependency>
 
+        <!-- SpringDoc OpenAPI（tasks.md T081）：自动扫描 Controller 生成 API 文档，
+             并自带 Swagger UI 页面。版本 2.3.0 对应 Spring Boot 3.2.x -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>${springdoc.version}</version>
+        </dependency>
+
         <!-- Test -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -107,6 +130,14 @@
                             <artifactId>lombok</artifactId>
                         </exclude>
                     </excludes>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!-- 取值见 properties 里的 excluded.test.groups -->
+                    <excludedGroups>${excluded.test.groups}</excludedGroups>
                 </configuration>
             </plugin>
         </plugins>

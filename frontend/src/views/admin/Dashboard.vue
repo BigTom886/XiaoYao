@@ -11,6 +11,11 @@
 //   - 未来指标复杂化（趋势对比、下钻）时再切 ECharts 也不迟
 
 import { ref, computed, onMounted } from 'vue'
+import {
+  UnorderedListOutlined,
+  UserOutlined,
+  LineChartOutlined
+} from '@ant-design/icons-vue'
 import { fetchStatistics, type Statistics } from '@/api/admin'
 
 const stats = ref<Statistics | null>(null)
@@ -62,7 +67,7 @@ const maxDailyCount = computed(() =>
 
 /**
  * 折算成百分比（0-100）
- * el-progress 需要 0-100 的数字
+ * a-progress 的 percent 需要 0-100 的数字
  */
 function toPercent(count: number, max: number): number
 {
@@ -81,91 +86,94 @@ onMounted(loadStats)
 </script>
 
 <template>
-  <div class="dashboard" v-loading="loading">
-    <h2 class="page-title">仪表板</h2>
+  <!-- a-spin：AntD 没有 v-loading 指令，用旋转指示器包裹整页 -->
+  <a-spin :spinning="loading">
+    <div class="dashboard">
+      <h2 class="page-title">仪表板</h2>
 
-    <!-- —— 顶部统计卡片 —— -->
-    <div class="stat-grid">
-      <div class="stat-card">
-        <div class="stat-icon" style="background: #ecf5ff; color: #409eff">
-          <el-icon><List /></el-icon>
-        </div>
-        <div class="stat-content">
-          <div class="stat-label">总信息数</div>
-          <div class="stat-value">{{ stats?.totalListings ?? '-' }}</div>
-        </div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-icon" style="background: #f0f9eb; color: #67c23a">
-          <el-icon><User /></el-icon>
-        </div>
-        <div class="stat-content">
-          <div class="stat-label">注册用户</div>
-          <div class="stat-value">{{ stats?.totalUsers ?? '-' }}</div>
-        </div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-icon" style="background: #fdf6ec; color: #e6a23c">
-          <el-icon><TrendCharts /></el-icon>
-        </div>
-        <div class="stat-content">
-          <div class="stat-label">近 7 天新增</div>
-          <div class="stat-value">{{ stats?.recentListingCount ?? '-' }}</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- —— 分类分布：横向条形图 —— -->
-    <div class="panel">
-      <h3 class="panel-title">分类分布</h3>
-      <el-empty v-if="!stats?.categoryStats?.length" description="暂无数据" :image-size="80" />
-      <div v-else class="category-list">
-        <div
-          v-for="c in stats.categoryStats"
-          :key="c.categoryId"
-          class="category-row"
-        >
-          <span class="category-name">{{ c.categoryName }}</span>
-          <!-- el-progress: Element Plus 进度条，:percentage 是 0-100 -->
-          <!-- :show-text="false" 隐藏右侧默认的百分比数字，用自己的 count 展示 -->
-          <el-progress
-            :percentage="toPercent(c.count, maxCategoryCount)"
-            :show-text="false"
-            :stroke-width="14"
-            class="category-bar"
-          />
-          <span class="category-count">{{ c.count }}</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- —— 近 7 天每日发布：纵向柱状图 —— -->
-    <div class="panel">
-      <h3 class="panel-title">近 7 天每日发布</h3>
-      <el-empty v-if="!stats?.dailyStats?.length" description="暂无数据" :image-size="80" />
-      <div v-else class="daily-chart">
-        <div
-          v-for="d in stats.dailyStats"
-          :key="d.date"
-          class="daily-col"
-        >
-          <!-- 柱子高度：按百分比设置 min-height 保证极小值也可见 -->
-          <div class="daily-bar-wrap">
-            <div
-              class="daily-bar"
-              :style="{ height: toPercent(d.count, maxDailyCount) + '%' }"
-              :title="`${d.date}：${d.count} 条`"
-            >
-              <span v-if="d.count > 0" class="daily-count">{{ d.count }}</span>
-            </div>
+      <!-- —— 顶部统计卡片 —— -->
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background: #e6f4ff; color: #1677ff">
+            <UnorderedListOutlined />
           </div>
-          <span class="daily-date">{{ shortDate(d.date) }}</span>
+          <div class="stat-content">
+            <div class="stat-label">总信息数</div>
+            <div class="stat-value">{{ stats?.totalListings ?? '-' }}</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon" style="background: #f6ffed; color: #52c41a">
+            <UserOutlined />
+          </div>
+          <div class="stat-content">
+            <div class="stat-label">注册用户</div>
+            <div class="stat-value">{{ stats?.totalUsers ?? '-' }}</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon" style="background: #fffbe6; color: #faad14">
+            <LineChartOutlined />
+          </div>
+          <div class="stat-content">
+            <div class="stat-label">近 7 天新增</div>
+            <div class="stat-value">{{ stats?.recentListingCount ?? '-' }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- —— 分类分布：横向条形图 —— -->
+      <div class="panel">
+        <h3 class="panel-title">分类分布</h3>
+        <a-empty v-if="!stats?.categoryStats?.length" description="暂无数据" />
+        <div v-else class="category-list">
+          <div
+            v-for="c in stats.categoryStats"
+            :key="c.categoryId"
+            class="category-row"
+          >
+            <span class="category-name">{{ c.categoryName }}</span>
+            <!-- a-progress：AntD 进度条，:percent 是 0-100 -->
+            <!-- :show-info="false" 隐藏右侧默认的百分比数字，用自己的 count 展示 -->
+            <a-progress
+              :percent="toPercent(c.count, maxCategoryCount)"
+              :show-info="false"
+              :stroke-width="14"
+              class="category-bar"
+            />
+            <span class="category-count">{{ c.count }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- —— 近 7 天每日发布：纵向柱状图 —— -->
+      <div class="panel">
+        <h3 class="panel-title">近 7 天每日发布</h3>
+        <a-empty v-if="!stats?.dailyStats?.length" description="暂无数据" />
+        <div v-else class="daily-chart">
+          <div
+            v-for="d in stats.dailyStats"
+            :key="d.date"
+            class="daily-col"
+          >
+            <!-- 柱子高度：按百分比设置 min-height 保证极小值也可见 -->
+            <div class="daily-bar-wrap">
+              <div
+                class="daily-bar"
+                :style="{ height: toPercent(d.count, maxDailyCount) + '%' }"
+                :title="`${d.date}：${d.count} 条`"
+              >
+                <span v-if="d.count > 0" class="daily-count">{{ d.count }}</span>
+              </div>
+            </div>
+            <span class="daily-date">{{ shortDate(d.date) }}</span>
+          </div>
         </div>
       </div>
     </div>
-  </div>
+  </a-spin>
 </template>
 
 <style scoped>
@@ -176,9 +184,10 @@ onMounted(loadStats)
 
 .page-title
 {
-  margin: 0 0 20px;
-  font-size: 22px;
-  color: #303133;
+  margin: 0 0 22px;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
 }
 
 /* —— 统计卡片区 —— */
@@ -193,23 +202,30 @@ onMounted(loadStats)
 .stat-card
 {
   background: #fff;
-  border-radius: 8px;
+  border: 1px solid var(--border-lighter);
+  border-radius: var(--radius-lg);
   padding: 20px;
   display: flex;
   align-items: center;
   gap: 16px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--shadow-xs);
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+.stat-card:hover
+{
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
 }
 
 .stat-icon
 {
   width: 56px;
   height: 56px;
-  border-radius: 8px;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 28px;
+  font-size: 26px;
   flex-shrink: 0;
 }
 
@@ -221,7 +237,7 @@ onMounted(loadStats)
 
 .stat-label
 {
-  color: #909399;
+  color: var(--text-secondary);
   font-size: 13px;
   margin-bottom: 4px;
 }
@@ -229,7 +245,7 @@ onMounted(loadStats)
 .stat-value
 {
   font-size: 28px;
-  color: #303133;
+  color: var(--text-primary);
   font-weight: 600;
   line-height: 1;
 }
@@ -238,17 +254,19 @@ onMounted(loadStats)
 .panel
 {
   background: #fff;
-  border-radius: 8px;
-  padding: 20px;
+  border: 1px solid var(--border-lighter);
+  border-radius: var(--radius-lg);
+  padding: 22px;
   margin-bottom: 20px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--shadow-xs);
 }
 
 .panel-title
 {
-  margin: 0 0 16px;
+  margin: 0 0 18px;
   font-size: 16px;
-  color: #303133;
+  font-weight: 700;
+  color: var(--text-primary);
 }
 
 /* —— 分类分布条形图 —— */
@@ -270,23 +288,28 @@ onMounted(loadStats)
 
 .category-name
 {
-  color: #606266;
+  color: var(--text-regular);
   font-size: 14px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.category-bar :deep(.el-progress-bar__outer)
+.category-bar :deep(.ant-progress-outer)
 {
   /* 条形图不需要圆润的两端 */
   border-radius: 4px;
 }
 
+.category-bar :deep(.ant-progress-bg)
+{
+  border-radius: 4px !important;
+}
+
 .category-count
 {
   text-align: right;
-  color: #303133;
+  color: var(--text-primary);
   font-weight: 600;
 }
 
@@ -323,8 +346,8 @@ onMounted(loadStats)
 {
   width: 60%;
   min-height: 4px;
-  background: linear-gradient(180deg, #79bbff 0%, #409eff 100%);
-  border-radius: 4px 4px 0 0;
+  background: var(--gradient-brand);
+  border-radius: 6px 6px 0 0;
   position: relative;
   display: flex;
   justify-content: center;
@@ -346,7 +369,7 @@ onMounted(loadStats)
 
 .daily-date
 {
-  color: #909399;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 

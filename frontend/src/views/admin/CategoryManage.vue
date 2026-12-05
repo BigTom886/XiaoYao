@@ -3,7 +3,9 @@
 // 分类不多（v1 预计 10-20 个），不做分页，一次全拉
 
 import { ref, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
+import { message } from 'ant-design-vue'
+import type { FormInstance } from 'ant-design-vue'
+import { PlusOutlined } from '@ant-design/icons-vue'
 import {
   fetchAllCategories,
   createCategory,
@@ -12,6 +14,7 @@ import {
   type CategoryPayload
 } from '@/api/admin'
 import type { Category } from '@/api/listing'
+import { confirmDialog } from '@/utils/confirm'
 
 // —— 列表数据 ——
 const categories = ref<Category[]>([])
@@ -43,8 +46,14 @@ const editingId = ref<number | null>(null)
 const submitLoading = ref(false)
 
 /**
+ * 保存失败的常驻提示（tasks.md T072）
+ * 打开对话框时清空，避免上一次的错误带到下一次操作上
+ */
+const submitError = ref('')
+
+/**
  * 表单模型
- * reactive 而不是 ref：Element Plus 表单需要一个对象引用来做双向绑定和校验
+ * reactive 而不是 ref：AntD 的表单同样需要一个对象引用来做双向绑定和校验
  */
 const form = reactive<CategoryPayload>({
   name: '',
@@ -55,21 +64,23 @@ const form = reactive<CategoryPayload>({
 /**
  * 表单校验规则
  * 与后端 CategoryRequest 上的注解保持语义一致
+ *
+ * 注意 AntD 的规则里没有 trigger —— 触发时机由 Form.Item 的 validate-trigger 决定
  */
-const rules: FormRules<CategoryPayload> = {
+const rules = {
   name: [
-    { required: true, message: '请输入分类名称', trigger: 'blur' },
-    { min: 1, max: 32, message: '名称长度必须在 1-32 个字符', trigger: 'blur' }
+    { required: true, message: '请输入分类名称' },
+    { min: 1, max: 32, message: '名称长度必须在 1-32 个字符' }
   ],
   icon: [
-    { max: 128, message: '图标最多 128 个字符', trigger: 'blur' }
+    { max: 128, message: '图标最多 128 个字符' }
   ],
   sortOrder: [
-    { type: 'number', min: 0, max: 9999, message: '排序权重范围 0-9999', trigger: 'blur' }
+    { type: 'number' as const, min: 0, max: 9999, message: '排序权重范围 0-9999' }
   ]
 }
 
-// FormInstance：Element Plus 表单实例类型，用来调 validate/resetFields 等方法
+// FormInstance：AntD 表单实例类型，用来调 validate/clearValidate 等方法
 const formRef = ref<FormInstance | null>(null)
 
 /**
@@ -82,7 +93,7 @@ function resetForm()
   form.icon = ''
   form.sortOrder = 0
   editingId.value = null
-  // resetFields 也会清空校验状态；用 nextTick 等 DOM 更新后再调更保险
+  // clearValidate 清掉上一次的红字提示
   formRef.value?.clearValidate()
 }
 
@@ -92,6 +103,7 @@ function resetForm()
 function openCreate()
 {
   dialogMode.value = 'create'
+  submitError.value = ''
   resetForm()
   dialogVisible.value = true
 }
@@ -102,6 +114,7 @@ function openCreate()
 function openEdit(row: Category)
 {
   dialogMode.value = 'edit'
+  submitError.value = ''
   editingId.value = row.id
   form.name = row.name
   form.icon = row.icon ?? ''
@@ -117,18 +130,16 @@ async function handleSubmit()
 {
   if (!formRef.value) return
 
-  // el-form 的 validate 返回 Promise，通过则 resolve，否则 reject
-  try
+  // AntD 的 validate() 通过时 resolve，失败时 reject
+  const valid = await formRef.value.validate().then(() => true).catch(() => false)
+  if (!valid)
   {
-    await formRef.value.validate()
-  }
-  catch
-  {
-    // 校验失败时 element 会在字段下显示红字提示，这里静默返回
+    // 校验失败时 AntD 会在字段下显示红字提示，这里静默返回
     return
   }
 
   submitLoading.value = true
+  submitError.value = ''
   try
   {
     const payload: CategoryPayload = {
@@ -139,17 +150,25 @@ async function handleSubmit()
     if (dialogMode.value === 'create')
     {
       await createCategory(payload)
-      ElMessage.success('创建成功')
+      message.success('创建成功')
     }
     else
     {
       await updateCategory(editingId.value!, payload)
-      ElMessage.success('更新成功')
+      message.success('更新成功')
     }
     dialogVisible.value = false
     await loadCategories()
   }
-  catch { /* 拦截器已处理，如"名称已存在"这种 400 */ }
+  catch (e)
+  {
+    // 拦截器已经把消息弹出来了，这里再显示一次的原因（tasks.md T072）：
+    // 对话框里的 toast 常常被遮罩盖住，"名称已存在"这种错误
+    // 如果没留在对话框里，用户会以为是自己点错了按钮
+    submitError.value = e instanceof Error && e.message
+      ? e.message
+      : '保存失败，请稍后重试'
+  }
   finally { submitLoading.value = false }
 }
 
@@ -159,25 +178,16 @@ async function handleSubmit()
  */
 async function handleDelete(row: Category)
 {
-  try
-  {
-    await ElMessageBox.confirm(
-      `确定删除分类"${row.name}"吗？删除后该分类将不再出现在公开筛选中；如果还有信息在使用它，会被后端阻止。`,
-      '删除确认',
-      {
-        confirmButtonText: '确定删除',
-        cancelButtonText: '取消',
-        type: 'warning',
-        confirmButtonClass: 'el-button--danger'
-      }
-    )
-  }
-  catch { return }
+  const confirmed = await confirmDialog(
+    `确定删除分类"${row.name}"吗？删除后该分类将不再出现在公开筛选中；如果还有信息在使用它，会被后端阻止。`,
+    { title: '删除确认', okText: '确定删除', danger: true }
+  )
+  if (!confirmed) return
 
   try
   {
     await deleteCategory(row.id)
-    ElMessage.success('已删除')
+    message.success('已删除')
     await loadCategories()
   }
   catch { /* 拦截器负责弹 400 提示（如"该分类下还有 3 条活跃信息"） */ }
@@ -186,11 +196,11 @@ async function handleDelete(row: Category)
 /**
  * 状态展示
  */
-function statusInfo(status: number): { label: string; type: 'success' | 'info' }
+function statusInfo(status: number): { label: string; color: string }
 {
   return status === 1
-    ? { label: '正常', type: 'success' }
-    : { label: '已禁用', type: 'info' }
+    ? { label: '正常', color: 'green' }
+    : { label: '已禁用', color: 'default' }
 }
 
 /**
@@ -204,6 +214,19 @@ function formatTime(t: string): string
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
+/**
+ * 表格列定义
+ */
+const columns = [
+  { title: 'ID', dataIndex: 'id', key: 'id', width: 80 },
+  { title: '名称', dataIndex: 'name', key: 'name' },
+  { title: '图标', key: 'icon' },
+  { title: '排序', dataIndex: 'sortOrder', key: 'sortOrder', width: 100 },
+  { title: '状态', key: 'status', width: 100 },
+  { title: '创建时间', key: 'createTime', width: 160 },
+  { title: '操作', key: 'actions', width: 180, fixed: 'right' as const }
+]
+
 onMounted(loadCategories)
 </script>
 
@@ -211,94 +234,114 @@ onMounted(loadCategories)
   <div class="category-manage">
     <div class="header-row">
       <h2 class="page-title">分类管理</h2>
-      <el-button type="primary" @click="openCreate">
-        <el-icon><Plus /></el-icon>
+      <a-button type="primary" @click="openCreate">
+        <template #icon><PlusOutlined /></template>
         新建分类
-      </el-button>
+      </a-button>
     </div>
 
-    <el-table
-      v-loading="loading"
-      :data="categories"
-      stripe
+    <a-table
       class="table"
-      empty-text="暂无分类"
+      :columns="columns"
+      :data-source="categories"
+      :loading="loading"
+      :pagination="false"
+      :row-key="(record: Category) => record.id"
+      :locale="{ emptyText: '暂无分类' }"
     >
-      <el-table-column prop="id" label="ID" width="80" />
-      <el-table-column prop="name" label="名称" min-width="160" />
-      <el-table-column prop="icon" label="图标" min-width="180" show-overflow-tooltip>
-        <template #default="{ row }">
-          <span class="icon-cell">{{ row.icon || '—' }}</span>
+      <template #bodyCell="{ column, record }">
+        <template v-if="column.key === 'icon'">
+          <span class="icon-cell">{{ record.icon || '—' }}</span>
         </template>
-      </el-table-column>
-      <el-table-column prop="sortOrder" label="排序" width="100" sortable />
-      <el-table-column label="状态" width="100">
-        <template #default="{ row }">
-          <el-tag :type="statusInfo(row.status).type" size="small">
-            {{ statusInfo(row.status).label }}
-          </el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column label="创建时间" width="160">
-        <template #default="{ row }">
-          <span class="time-cell">{{ formatTime(row.createTime) }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="操作" width="180" fixed="right">
-        <template #default="{ row }">
-          <el-button size="small" @click="openEdit(row)">编辑</el-button>
-          <el-button size="small" type="danger" plain @click="handleDelete(row)">
-            删除
-          </el-button>
-        </template>
-      </el-table-column>
-    </el-table>
 
-    <!-- —— 新建/编辑对话框 —— -->
-    <!-- el-dialog：Element Plus 弹窗
-         - v-model 双向绑定显示状态
-         - :title 动态切换（新建/编辑）
-         - :close-on-click-modal="false" 防止点遮罩误关（重要：避免用户填了半天被误关） -->
-    <el-dialog
-      v-model="dialogVisible"
+        <template v-else-if="column.key === 'status'">
+          <a-tag :color="statusInfo(record.status).color">
+            {{ statusInfo(record.status).label }}
+          </a-tag>
+        </template>
+
+        <template v-else-if="column.key === 'createTime'">
+          <span class="time-cell">{{ formatTime(record.createTime) }}</span>
+        </template>
+
+        <template v-else-if="column.key === 'actions'">
+          <a-button size="small" @click="openEdit(record)">编辑</a-button>
+          <a-button size="small" danger class="action-gap" @click="handleDelete(record)">
+            删除
+          </a-button>
+        </template>
+      </template>
+    </a-table>
+
+    <!-- —— 新建/编辑对话框 ——
+         - v-model:open 双向绑定显示状态（v4 用 open，不是 visible）
+         - :mask-closable="false" 防止点遮罩误关（避免用户填了半天被误关）
+         - :footer="null" + 自己画按钮，原因见下 -->
+
+    <!-- 为什么不用 a-modal 自带的 @ok：
+         AntD 的约定是"onOk 返回 Promise 就在 resolve 后自动关闭弹窗"。
+         我们的 handleSubmit 是 async 函数，校验失败时 return 也是一个
+         resolve —— 结果是"表单填错了点保存，弹窗照样关掉、数据全没了"。
+         自绘 footer 之后，关闭时机完全由 submitSuccess 决定，不会有歧义。 -->
+    <a-modal
+      v-model:open="dialogVisible"
       :title="dialogMode === 'create' ? '新建分类' : '编辑分类'"
-      width="480px"
-      :close-on-click-modal="false"
+      :width="480"
+      :mask-closable="false"
+      :footer="null"
     >
-      <el-form
+      <a-form
         ref="formRef"
         :model="form"
         :rules="rules"
-        label-width="80px"
-        @submit.prevent="handleSubmit"
+        layout="horizontal"
+        :label-col="{ style: { width: '80px' } }"
       >
-        <el-form-item label="名称" prop="name">
-          <el-input v-model="form.name" placeholder="如：装备、账号、宠物" maxlength="32" show-word-limit />
-        </el-form-item>
-        <el-form-item label="图标" prop="icon">
-          <el-input v-model="form.icon" placeholder="图标 URL 或 CSS 类名（可选）" maxlength="128" />
-        </el-form-item>
-        <el-form-item label="排序" prop="sortOrder">
-          <!-- el-input-number：数字输入框，带 +/- 按钮
-               :min :max 限制范围；controls-position 决定按钮布局 -->
-          <el-input-number
-            v-model="form.sortOrder"
+        <!-- name 对应 rules 里的 key（Element 里这个属性叫 prop） -->
+        <a-form-item label="名称" name="name" validate-trigger="blur">
+          <a-input
+            v-model:value="form.name"
+            placeholder="如：装备、账号、宠物"
+            :maxlength="32"
+            show-count
+          />
+        </a-form-item>
+        <a-form-item label="图标" name="icon" validate-trigger="blur">
+          <a-input
+            v-model:value="form.icon"
+            placeholder="图标 URL 或 CSS 类名（可选）"
+            :maxlength="128"
+          />
+        </a-form-item>
+        <a-form-item label="排序" name="sortOrder">
+          <a-input-number
+            v-model:value="form.sortOrder"
             :min="0"
             :max="9999"
-            controls-position="right"
           />
           <span class="hint">数字越小越靠前</span>
-        </el-form-item>
-      </el-form>
+        </a-form-item>
 
-      <!-- #footer 是 el-dialog 的具名插槽，放置操作按钮 -->
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="submitLoading" @click="handleSubmit">
+        <!-- 保存失败的常驻提示（tasks.md T072） -->
+        <a-form-item v-if="submitError">
+          <a-alert
+            :message="submitError"
+            type="error"
+            :closable="true"
+            show-icon
+            @close="submitError = ''"
+          />
+        </a-form-item>
+      </a-form>
+
+      <!-- 底部按钮区：和 AntD 默认 footer 保持一样的右对齐排布 -->
+      <div class="modal-footer">
+        <a-button @click="dialogVisible = false">取消</a-button>
+        <a-button type="primary" :loading="submitLoading" @click="handleSubmit">
           {{ dialogMode === 'create' ? '创建' : '保存' }}
-        </el-button>
-      </template>
-    </el-dialog>
+        </a-button>
+      </div>
+    </a-modal>
   </div>
 </template>
 
@@ -313,40 +356,59 @@ onMounted(loadCategories)
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
+  gap: 12px;
 }
 
 .page-title
 {
   margin: 0;
-  font-size: 22px;
-  color: #303133;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
 }
 
 .table
 {
-  border-radius: 8px;
+  border: 1px solid var(--border-lighter);
+  border-radius: var(--radius-lg);
   overflow: hidden;
+  background: #fff;
 }
 
 .icon-cell
 {
-  color: #606266;
+  color: var(--text-regular);
   font-family: 'Consolas', 'Monaco', monospace;
   font-size: 13px;
 }
 
 .time-cell
 {
-  color: #909399;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 
 .hint
 {
   margin-left: 12px;
-  color: #909399;
+  color: var(--text-secondary);
   font-size: 12px;
+}
+
+/* 操作列里两个按钮之间的间距 */
+.action-gap
+{
+  margin-left: 8px;
+}
+
+/* 自绘的对话框底部按钮区：右对齐、按钮之间留 8px */
+.modal-footer
+{
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 24px;
 }
 
 @media (max-width: 767px)

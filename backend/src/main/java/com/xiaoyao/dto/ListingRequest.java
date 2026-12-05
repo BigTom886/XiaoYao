@@ -8,6 +8,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
+import com.xiaoyao.validation.ValidContact;
+import com.xiaoyao.validation.ValidImagePaths;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -69,12 +71,19 @@ public class ListingRequest
      * 简化实现；将来数据规模上来后可以拆表存
      */
     @Size(max = 1000, message = "图片列表过长")
+    // @ValidImagePaths：只允许本站 /uploads/listings/ 下的 jpg/png/webp，最多 5 张。
+    // 不加这个的话，客户端可以把外链塞进来 —— 详情页一渲染，
+    // 每个访客都会向第三方发请求，等于免费给人家送用户 IP 和浏览行为
+    @ValidImagePaths
     private String images;
 
     /**
      * 联系方式：QQ / 微信 / 手机等 发布信息时必填（即使注册时选填了，也要在这里明确写清楚以便买家联系）
      */
     @NotBlank(message = "联系方式不能为空") @Size(min = 2, max = 100, message = "联系方式长度必须在 2-100 个字符之间")
+    // @ValidContact：字符白名单，挡掉 HTML 特殊字符和控制字符。
+    // 联系方式是唯一一个"用户输入、又会被原样展示给别人看"的字段，必须在这里收紧
+    @ValidContact
     private String contact;
 
     // ——— 以下三个字段专用于"游戏账号"分类，其它分类留空即可 ———

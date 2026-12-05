@@ -1,3 +1,9 @@
+# ============================================================================
+# 测试环境配置（profile: test）
+# ----------------------------------------------------------------------------
+# 激活方式：测试类上加 @ActiveProfiles("test")
+# 数据源：H2 内存库，测试结束即销毁，绝不会碰到开发用的 MySQL
+# ============================================================================
 spring:
   datasource:
     # H2 内存数据库：应用启动时创建，测试结束后销毁；MODE=MySQL 让 H2 兼容 MySQL 语法
@@ -7,14 +13,37 @@ spring:
     password:
   sql:
     init:
-      # 应用启动时自动执行 schema.sql 建表
+      # 应用启动时自动执行 schema-h2.sql 建表
+      # 注意：不能用主环境的 db/schema.sql —— 里面有 ENGINE=InnoDB、COMMENT 等 MySQL 专有语法，H2 解析不了
       mode: always
-      schema-locations: classpath:db/schema.sql
+      schema-locations: classpath:db/schema-h2.sql
 
 mybatis-plus:
+  # 分页方言：H2 不认 MySQL 的 `LIMIT offset, count` 写法，
+  # 改用 PostgreSQL 方言生成的 `LIMIT ? OFFSET ?`（H2 原生支持）
+  db-type: POSTGRE_SQL
   configuration:
     map-underscore-to-camel-case: true
+    # 主环境配的是 StdOutImpl（把每条 SQL 打到 stdout），测试输出里全是 SQL 太吵
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+
+# 图片上传目录：指向 target 下的临时目录，避免测试往真实的 uploads/ 里写垃圾
+# 相对路径相对于"上传根目录"（<后端模块目录>/uploads/）解析，
+# 所以 ../target/test-uploads 落到 <后端模块目录>/target/test-uploads。
+# 不用 ${user.dir} —— 进程工作目录会随启动方式变化（IDE / maven / 打包运行各不相同），
+# 用它会导致测试文件和真实上传目录对不上。
+upload:
+  path: ../target/test-uploads
+
+# 测试环境打开 API 文档：OpenApiTest 需要访问 /v3/api-docs 验证文档确实生成
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: false
 
 logging:
   level:
     com.xiaoyao: debug
+    # 关掉 MyBatis 的 SQL 打印：测试输出里全是 SQL 太吵，需要排查时再打开
+    com.xiaoyao.mapper: info

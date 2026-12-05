@@ -1,7 +1,8 @@
 // Axios：Node/浏览器通用的 HTTP 客户端库，封装了 XMLHttpRequest/fetch，用法比原生更简洁
 import axios, { type InternalAxiosRequestConfig } from 'axios'
-// Element Plus 的消息弹窗组件，用于统一显示错误提示
-import { ElMessage } from 'element-plus'
+// Ant Design Vue 的全局轻提示。
+// 注意它是函数式 API（message.success(...)），不是组件，也不需要在模板里挂载
+import { message } from 'ant-design-vue'
 
 /**
  * 扩展 axios 请求配置：加一个 silent 字段
@@ -71,7 +72,7 @@ request.interceptors.response.use(
     {
       if (!response.config.silent)
       {
-        ElMessage.error(data.message || '请求失败')
+        message.error(data.message || '请求失败')
       }
       return Promise.reject(new Error(data.message))
     }
@@ -88,15 +89,15 @@ request.interceptors.response.use(
       const status = error.response?.status
       if (status === 401)
       {
-        ElMessage.error('请先登录')
+        message.error('请先登录')
       }
       else if (status === 403)
       {
-        ElMessage.error('没有权限')
+        message.error('没有权限')
       }
       else
       {
-        ElMessage.error(error.response?.data?.message || '网络错误')
+        message.error(error.response?.data?.message || '网络错误')
       }
     }
     return Promise.reject(error)

@@ -3,6 +3,7 @@ package com.xiaoyao.controller;
 import com.xiaoyao.entity.Category;
 import com.xiaoyao.service.CategoryService;
 import com.xiaoyao.vo.Result;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,6 +19,8 @@ import java.util.List;
 // @RestController：Spring 注解，等价于 @Controller + @ResponseBody
 // 表示这是一个 REST 风格的控制器，所有方法返回值自动序列化成 JSON 响应给前端
 @RestController
+// @Tag：OpenAPI 文档里的分组名
+@Tag(name = "分类", description = "信息分类查询（公开）")
 // @RequestMapping：Spring 注解，指定该控制器所有接口的公共 URL 前缀
 // 最终访问路径为 /api/categories
 @RequestMapping("/api/categories")

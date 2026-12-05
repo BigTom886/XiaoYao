@@ -2,7 +2,9 @@ spring:
   application:
     name: xiaoyao
   profiles:
-    active: dev
+    # 默认 dev（本地开发零配置）。生产用环境变量覆盖：
+    #   SPRING_PROFILES_ACTIVE=prod
+    active: ${SPRING_PROFILES_ACTIVE:dev}
   servlet:
     multipart:
       enabled: true
@@ -11,6 +13,47 @@ spring:
   jackson:
     date-format: yyyy-MM-dd HH:mm:ss
     time-zone: GMT+8
+  datasource:
+    # 连接池（HikariCP，Spring Boot 默认）。放在基础配置里而不是 dev 里，
+    # 这样测试、生产都能吃到同一套池参数。
+    # 具体 url/账号密码由各 profile 提供。
+    hikari:
+      # 最大连接数。压测实测（100 并发、2 万条数据）下 10 个连接足够，
+      # 接口瓶颈不在连接数上；盲目调大只会把 MySQL 压出更多上下文切换。
+      maximum-pool-size: 10
+      # 最小空闲连接：保持 5 个热连接，避免请求突增时现建连接（建连要握手，几十毫秒）
+      minimum-idle: 5
+      # 从池里拿连接的最长等待时间。超过就抛异常——
+      # 宁可快速失败返回 500，也不要让用户干等 30 秒
+      connection-timeout: 30000
+      # 空闲连接超过 10 分钟就回收
+      idle-timeout: 600000
+      # 连接最长存活 30 分钟。必须小于 MySQL 的 wait_timeout（默认 8 小时），
+      # 否则连接会被服务端单方面掐断，应用拿到一个已失效的连接、报通信异常
+      max-lifetime: 1800000
+      # 连接泄漏检测：连接借出超过 60 秒还没归还就打警告。
+      # 典型元凶是手写 JDBC 忘了 close —— 池里的连接会被逐步抽干，
+      # 表现为"跑一阵子就开始报连接超时"。这条日志能直接指出泄漏发生在哪
+      leak-detection-threshold: 60000
+
+# 慢 SQL 日志阈值（毫秒）。超过这个数的查询会打 WARN，
+# 详见 com.xiaoyao.config.SlowSqlInterceptor
+sql:
+  slow-threshold-ms: 500
+
+# API 文档（SpringDoc / Swagger UI）
+# 默认关闭：文档会把所有接口和字段结构摊开，上线后开着等于白送一份攻击面清单。
+# 需要时在对应 profile 里打开 —— dev 环境已开。
+springdoc:
+  api-docs:
+    enabled: false
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: false
+    path: /swagger-ui.html
+    # 标签和接口都按字母排序，接口多了以后方便找
+    tags-sorter: alpha
+    operations-sorter: alpha
 
 mybatis-plus:
   configuration:
