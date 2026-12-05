@@ -1,8 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "PowerShell(Get-ChildItem -Path specs\\\\001-game-trading-marketplace -Recurse | ForEach-Object { $_.FullName.Replace\\(\"D:\\\\Github\\\\XiaoYao\\\\\",\"\"\\) }; Write-Output \"=== git log ===\"; git log --oneline -15; Write-Output \"=== branches ===\"; git branch -a)",
-      "PowerShell(Write-Output \"=== tasks.md \\(head 60\\) ===\"; Get-Content specs\\\\001-game-trading-marketplace\\\\tasks.md -TotalCount 60; Write-Output \"\"; Write-Output \"=== task checkboxes ===\"; $c = Get-Content specs\\\\001-game-trading-marketplace\\\\tasks.md; \"Total lines: $\\($c.Count\\)\"; \"done [X]: $\\(\\($c | Select-String -Pattern '\\\\[X\\\\]'\\).Count\\)\"; \"open [ ]: $\\(\\($c | Select-String -Pattern '\\\\[ \\\\]'\\).Count\\)\")"
-    ]
-  }
-}
